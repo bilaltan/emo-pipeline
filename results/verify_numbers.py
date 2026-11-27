@@ -158,22 +158,23 @@ check("readers for all other rows", "20",
 check("products communities / minor in Phase 2", "53,564 / 52,931",
       f"{p2['ogbn-products']['communities']:,} / {p2['ogbn-products']['minor']:,}")
 
-section("4.1 text, earlier T_pi (round-robin schedule, row-group floor sweep, units vs C_max: not rerun)")
+section("4.1 text: round-robin schedule, row-group floor sweep (ogbn-products), units vs C_max")
 rr = {r["layout"]: r for r in csv.DictReader(open(os.path.join(A, "summary_products_roundrobin.csv")))}
-check("round-robin rows 6-8 GB", "27-28", f"{min(float(rr[l]['bytes_gb']) for l in ('merged', 'merged_rg', 'merged_blk')):.0f}-"
+check("round-robin rows 6-8 GB", "28-30", f"{min(float(rr[l]['bytes_gb']) for l in ('merged', 'merged_rg', 'merged_blk')):.0f}-"
       f"{max(float(rr[l]['bytes_gb']) for l in ('merged', 'merged_rg', 'merged_blk')):.0f}")
-check("round-robin rows 6-8 amplification", "12-13x", f"{min(float(rr[l]['amplification']) for l in ('merged', 'merged_rg', 'merged_blk')):.0f}-"
+check("round-robin rows 6-8 amplification", "13-14x", f"{min(float(rr[l]['amplification']) for l in ('merged', 'merged_rg', 'merged_blk')):.0f}-"
       f"{max(float(rr[l]['amplification']) for l in ('merged', 'merged_rg', 'merged_blk')):.0f}x")
-check("round-robin rows 6-8 read (s)", "about 31",
+check("round-robin rows 6-8 read (s)", "about 30",
       f"about {st.mean(float(rr[l]['read_s_mean']) for l in ('merged', 'merged_rg', 'merged_blk')):.0f}")
 fl = {f: [r for r in load(A, "rowgroup_floor_sweep", f"read_f{f}.jsonl") if r["layout"] == "merged_blk"] for f in (0, 2, 4, 8, 16)}
-check("floor sweep GETs 0 MB -> 2 MB", "30,663 -> 4,614", f"{fl[0][0]['gets']:,} -> {fl[2][0]['gets']:,}")
-check("floor sweep read 0 MB -> 2 MB (s)", "43.0 -> 30.6",
+check("floor sweep GETs 0 MB -> 2 MB", "30,706 -> 4,958", f"{fl[0][0]['gets']:,} -> {fl[2][0]['gets']:,}")
+check("floor sweep read 0 MB -> 2 MB (s)", "41.4 -> 28.8",
       f"{st.mean(r['wall_s'] for r in fl[0]):.1f} -> {st.mean(r['wall_s'] for r in fl[2]):.1f}")
 print("     (4, 8, 16 MB floors: " + ", ".join(f"{st.mean(r['wall_s'] for r in fl[f]):.1f} s" for f in (4, 8, 16)) + ")")
-up = {r["c_max"]: r for r in load(A, "unit_probe.jsonl") if r["dataset"] == "ogbn-products" and r["mode"] == "core"}
-check("units at C_max 5,000 / 40,000", "5,555 / 4,537", f"{up[5000]['units']:,} / {up[40000]['units']:,}")
-check("units under 100 core vertices", "about 4,370", f"about {round(st.mean(u['units_lt100_core'] for u in up.values()), -1):,.0f}")
+up = {r["c_max"]: r for r in load(A, "unit_counts.jsonl") if r["dataset"] == "ogbn-products"}   # each C_max its own T_pi (Table 9)
+check("units at C_max 5,000 / 40,000", "5,689 / 4,742", f"{up[5000]['units']:,} / {up[40000]['units']:,}")
+check("units under 100 core vertices", "4,491-4,549", f"{min(u['units_lt100_core'] for u in up.values()):,}-{max(u['units_lt100_core'] for u in up.values()):,}")
+check("C_max 10,000: units under 100 = Table 2 minor communities", True, up[10000]["units_lt100_core"] == p2s["ogbn-products"]["minor"] - up[10000]["isolated"])
 
 section("4.1 Table 3 rows 3b-5b (results/layout_checks)")
 lw = {(r["dataset"], r["layout"]): r for r in load(L, "write.jsonl") if r["kind"] == "layout"}

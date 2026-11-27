@@ -9,9 +9,7 @@ Phase 1 is NetworKit's ParallelLeiden. It is multi-threaded and not reproducible
 graph reuses one T_pi: the one of the 3-dataset check in `3_halo_and_preproc/phase1_parallel_leiden/`. The
 link-prediction graphs and each C_max of the sweep have their own T_pi, computed once. A few records that only
 back text, not tables, are from the first, single-threaded leidenalg partition and were not rerun:
-`1_tableA_storage/read.jsonl` and `summary_products_roundrobin.csv` (round-robin schedule), `rowgroup_floor_sweep/`,
-`unit_probe.jsonl`, `2_tableB_grl/one_worker/` and `community_id/`, `3_halo_and_preproc/phase12_timing_*`, and
-`4_aws_emr/`. `verify_numbers.py` marks their checks "earlier T_pi".
+`2_tableB_grl/one_worker/` and `community_id/`, `3_halo_and_preproc/phase12_timing_*`, and `4_aws_emr/`. `verify_numbers.py` marks their checks "earlier T_pi".
 Every number is the mean ± sample standard deviation (n - 1) over seeds 0-2 or over 3 cold runs, and every record
 states its Spark executors x cores (`spark_executors`, `spark_executor_cores`) or its reader count (`procs`).
 
@@ -36,10 +34,10 @@ vertices with an edge (`nodes` of `3_halo_and_preproc/phase1_parallel_leiden/com
 |---|---|
 | `write.jsonl` | Write time, files, small files and storage of the 8 layouts on 3 datasets |
 | `read_coalesce.jsonl` | Cold reads with the coalesced schedule, all three graphs (8 layouts x 3 runs) |
-| `read.jsonl` | Earlier T_pi: cold reads with the first (round-robin) schedule, the "before coalescing" numbers of the text |
+| `read.jsonl` | Rows 6-8 of ogbn-products read with the first (round-robin) schedule: the "before coalescing" numbers of the text |
 | `read_coalesce_8a.jsonl`, `write_8a.jsonl` | Row 8a (pure square-root rule, no floor) |
-| `rowgroup_floor_sweep/` | Earlier T_pi: row-group floor 0/2/4/8/16 MB on ogbn-products (GETs 30,663 -> 4,614, read 43.0 -> 30.6 s at 2 MB) |
-| `unit_probe.jsonl` | Earlier T_pi: units vs C_max (5,000 to 40,000), for "Why the tail and not C_max" |
+| `rowgroup_floor_sweep/` | Row-group floor 0/2/4/8/16 MB on ogbn-products (GETs 30,706 -> 4,958, read 41.4 -> 28.8 s at 2 MB) |
+| `unit_counts.jsonl` | Units (isolated vertices not counted) and units under 100 core vertices in each T_pi of the C_max sweep (Table 9), for "Why the tail and not C_max" |
 | `summary_*.csv` | Not raw: built by `experiments/tableA/summary.py` from the records above and the tables' Parquet metadata (needed for the amplification column) |
 
 Rows 4-5 (Z-order, Liquid clustering) use 3 readers: a single reader of these layouts needs up to 7.2 GB. On

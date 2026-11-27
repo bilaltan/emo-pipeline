@@ -1,0 +1,4 @@
+{"dataset": "ogbn-products", "c_max": 5000, "tag": "nk_leiden_c5000", "vertices": 2449029, "isolated": 48421, "communities": 54110, "units": 5689, "units_lt100_core": 4491, "units_ge_1000_core": 1125, "core_max": 2500, "core_p50": 3}
+{"dataset": "ogbn-products", "c_max": 10000, "tag": "nk_leiden_c10000", "vertices": 2449029, "isolated": 48421, "communities": 53564, "units": 5143, "units_lt100_core": 4510, "units_ge_1000_core": 591, "core_max": 5000, "core_p50": 3}
+{"dataset": "ogbn-products", "c_max": 20000, "tag": "nk_leiden_c20000", "vertices": 2449029, "isolated": 48421, "communities": 53266, "units": 4845, "units_lt100_core": 4513, "units_ge_1000_core": 305, "core_max": 10000, "core_p50": 3}
+{"dataset": "ogbn-products", "c_max": 40000, "tag": "nk_leiden_c40000", "vertices": 2449029, "isolated": 48421, "communities": 53163, "units": 4742, "units_lt100_core": 4549, "units_ge_1000_core": 166, "core_max": 20000, "core_p50": 3}
