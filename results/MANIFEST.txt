@@ -31,7 +31,7 @@
 4_aws_emr/node_scaling/logs/nodes2.log  <-  results/aws/nodes/logs/nodes2.log  (all 273 lines)
 4_aws_emr/node_scaling/logs/nodes4.log  <-  results/aws/nodes/logs/nodes4.log  (all 275 lines)
 4_aws_emr/node_scaling/logs/nodes8.log  <-  results/aws/nodes/logs/nodes8.log  (all 279 lines)
-lp_m0/m0.jsonl  <-  results/lp_m0/m0.jsonl  (all 6 lines)
+lp_m0/m0.jsonl  <-  results/nk_rerun/halo/m0.jsonl  (all 6 lines; ParallelLeiden units)
 layout_checks/README.md, lp_m0/README.md: written for this copy
 backbones/gcn/baselines.jsonl  <-  results/backbones/gcn_pre/baselines.jsonl  (all 9 lines)
 backbones/gatv2/baselines.jsonl  <-  results/backbones/gatv2/baselines.jsonl  (all 2 lines)

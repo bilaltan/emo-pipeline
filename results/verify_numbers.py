@@ -332,7 +332,7 @@ check("full-graph + community ID products peak GPU (GB)", "20.7", f"{cp['ogbn-pr
 check("community ID - row 5 on Reddit", "0.7", f"{st.mean(ci['reddit']) - mean('reddit', 5):.1f}")
 
 # ---------------------------------------------------------------- 4.3 halo and one-time cost
-section("4.3 Table 5 halo sub-table (M0 = full graph: does not use Phase 1)")
+section("4.3 Table 5 halo sub-table (M0 = full graph, scored on the cross links of the same units)")
 hs = {(r["dataset"], r["halo"]): r for r in load(H, "halo_storage_read.jsonl")}
 ha = {}
 for r in load(H, "halo_auc.jsonl"):
@@ -364,7 +364,7 @@ for d, p in (("reddit-lp", "0.07-0.11"), ("ogbn-products-lp", "0.05-0.05")):
 m0 = {}
 for r in load(M0, "m0.jsonl"):
     m0.setdefault(r["dataset"], []).append(r)
-for d, (pa, pm) in (("reddit-lp", ("0.927", "0.725")), ("ogbn-products-lp", ("0.976", "0.761"))):
+for d, (pa, pm) in (("reddit-lp", ("0.926", "0.715")), ("ogbn-products-lp", ("0.976", "0.755"))):
     a, ref = m0[d], ha[(d, "uncapped")][0]
     assert sorted(r["seed"] for r in a) == [0, 1, 2] and all(r["method"] == "M0" for r in a)
     check(f"{d} full graph (M0) cross AUC random", pa, f"{st.mean(r['auc_global_cross'] for r in a):.3f}")
