@@ -1,7 +1,7 @@
 # Backbones: GraphSAGE, GCN and GATv2 on one stored view
 
 LakeGRL trains each backbone by Stage 3b alone (`run_local_pipeline.py --stage3-only --model <backbone>`) on the same
-stored Phase 2 view: the units of Table 4 row 5 at C_max = 10,000 (recursive Leiden, minor communities dropped),
+stored Phase 2 view: the units of Table 4 row 5 at C_max = 10,000 (ParallelLeiden T_pi, minor communities dropped),
 written once by Phases 1-2 and read unchanged by every backbone. The full-graph baseline trains the same layers on
 the whole graph.
 
@@ -24,14 +24,14 @@ the whole graph.
 
 | Graph | Backbone | Full-graph Test Acc (%) | Full-graph Peak GPU (GB) | LakeGRL Test Acc (%) | LakeGRL Stage 3 Train (s) | LakeGRL Peak GPU (GB) |
 |---|---|---|---|---|---|---|
-| ogbn-arxiv | GraphSAGE | 64.02 ± 0.25 | 1.7 | 68.48 ± 0.02 | 36.4 ± 1.9 | 3.4 |
-| ogbn-arxiv | GCN | 64.79 ± 0.26 | 1.5 | 68.49 ± 0.02 | 36.8 ± 0.1 | 3.2 |
-| ogbn-arxiv | GATv2 | OOM | OOM | 68.60 ± 0.11 | 93.4 ± 0.2 | 17.0 |
-| Reddit | GraphSAGE | 95.15 ± 0.08 | 11.4 | 94.60 ± 0.02 | 96.2 ± 1.1 | 5.7 |
-| Reddit | GCN | 92.16 ± 0.01 | 10.6 | 93.49 ± 0.02 | 89.9 ± 0.4 | 5.5 |
+| ogbn-arxiv | GraphSAGE | 64.02 ± 0.25 | 1.7 | 68.20 ± 0.03 | 33.5 ± 0.5 | 3.4 |
+| ogbn-arxiv | GCN | 64.79 ± 0.26 | 1.5 | 68.12 ± 0.09 | 35.9 ± 1.1 | 3.2 |
+| ogbn-arxiv | GATv2 | OOM | OOM | 68.67 ± 0.09 | 93.0 ± 1.0 | 15.6 |
+| Reddit | GraphSAGE | 95.15 ± 0.08 | 11.4 | 94.71 ± 0.04 | 92.2 ± 1.0 | 6.1 |
+| Reddit | GCN | 92.16 ± 0.01 | 10.6 | 93.54 ± 0.06 | 86.1 ± 1.6 | 5.7 |
 | Reddit | GATv2 | OOM | OOM | OOM | – | OOM |
-| ogbn-products | GraphSAGE | 73.17 ± 0.14 | 20.9 | 75.96 ± 0.06 | 297.9 ± 0.7 | 4.6 |
-| ogbn-products | GCN | 68.20 ± 0.11 | 22.4 | 75.28 ± 0.11 | 327.9 ± 1.3 | 4.1 |
+| ogbn-products | GraphSAGE | 73.17 ± 0.14 | 20.9 | 76.21 ± 0.13 | 299.0 ± 0.5 | 4.7 |
+| ogbn-products | GCN | 68.20 ± 0.11 | 22.4 | 75.92 ± 0.22 | 328.8 ± 0.9 | 4.1 |
 | ogbn-products | GATv2 | OOM | OOM | OOM | – | OOM |
 
 Accuracy = `test_acc` (full graph) and `stage3b_node_acc` (LakeGRL); Stage 3 = `phase_seconds` `phase3b`; mean ±

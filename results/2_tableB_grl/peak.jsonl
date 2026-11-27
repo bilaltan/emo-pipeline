@@ -2,32 +2,32 @@
 {"time": "2026-11-03 00:13:36", "label": "ogbn-arxiv cluster", "rc": 0, "wall_s": 202, "gpu_idle_mb": 505, "peak_gpu_mb": 1257, "peak_host_mb": 1565}
 {"time": "2026-11-03 00:41:23", "label": "reddit full", "rc": 0, "wall_s": 376, "gpu_idle_mb": 505, "peak_gpu_mb": 11421, "peak_host_mb": 10348}
 {"time": "2026-11-03 00:59:17", "label": "reddit cluster", "rc": 0, "wall_s": 1074, "gpu_idle_mb": 505, "peak_gpu_mb": 3313, "peak_host_mb": 10337}
-{"time": "2026-11-03 03:26:49", "label": "reddit row5 seed0", "rc": 0, "wall_s": 1420, "gpu_idle_mb": 347, "peak_gpu_mb": 5710, "peak_host_mb": 28037}
-{"time": "2026-11-03 03:35:14", "label": "reddit row5 seed1", "rc": 0, "wall_s": 440, "gpu_idle_mb": 347, "peak_gpu_mb": 5868, "peak_host_mb": 25622}
-{"time": "2026-11-03 03:42:33", "label": "reddit row5 seed2", "rc": 0, "wall_s": 439, "gpu_idle_mb": 347, "peak_gpu_mb": 5866, "peak_host_mb": 25846}
-{"time": "2026-11-03 03:59:36", "label": "reddit row4 seed0", "rc": 0, "wall_s": 1022, "gpu_idle_mb": 347, "peak_gpu_mb": 4324, "peak_host_mb": 22783}
-{"time": "2026-11-03 04:08:08", "label": "reddit row4 seed1", "rc": 0, "wall_s": 425, "gpu_idle_mb": 347, "peak_gpu_mb": 4250, "peak_host_mb": 21283}
-{"time": "2026-11-03 04:15:03", "label": "reddit row4 seed2", "rc": 0, "wall_s": 415, "gpu_idle_mb": 347, "peak_gpu_mb": 4252, "peak_host_mb": 20272}
-{"time": "2026-11-03 04:36:13", "label": "reddit row3 seed0", "rc": 0, "wall_s": 1269, "gpu_idle_mb": 347, "peak_gpu_mb": 5247, "peak_host_mb": 25252}
-{"time": "2026-11-03 04:42:08", "label": "reddit row3 seed1", "rc": 0, "wall_s": 309, "gpu_idle_mb": 347, "peak_gpu_mb": 5091, "peak_host_mb": 23026}
-{"time": "2026-11-03 04:47:10", "label": "reddit row3 seed2", "rc": 0, "wall_s": 302, "gpu_idle_mb": 347, "peak_gpu_mb": 5089, "peak_host_mb": 23515}
-{"time": "2026-11-03 04:51:08", "label": "ogbn-arxiv row5 seed0", "rc": 0, "wall_s": 147, "gpu_idle_mb": 347, "peak_gpu_mb": 3354, "peak_host_mb": 18185}
-{"time": "2026-11-03 04:53:47", "label": "ogbn-arxiv row5 seed1", "rc": 0, "wall_s": 119, "gpu_idle_mb": 347, "peak_gpu_mb": 3354, "peak_host_mb": 19048}
-{"time": "2026-11-03 04:55:31", "label": "ogbn-arxiv row5 seed2", "rc": 0, "wall_s": 104, "gpu_idle_mb": 347, "peak_gpu_mb": 3370, "peak_host_mb": 19056}
-{"time": "2026-11-03 04:57:35", "label": "ogbn-arxiv row4 seed0", "rc": 0, "wall_s": 124, "gpu_idle_mb": 347, "peak_gpu_mb": 3312, "peak_host_mb": 18843}
-{"time": "2026-11-03 05:00:08", "label": "ogbn-arxiv row4 seed1", "rc": 0, "wall_s": 114, "gpu_idle_mb": 347, "peak_gpu_mb": 3320, "peak_host_mb": 18679}
-{"time": "2026-11-03 05:01:50", "label": "ogbn-arxiv row4 seed2", "rc": 0, "wall_s": 102, "gpu_idle_mb": 347, "peak_gpu_mb": 3324, "peak_host_mb": 18631}
-{"time": "2026-11-03 05:03:52", "label": "ogbn-arxiv row3 seed0", "rc": 0, "wall_s": 121, "gpu_idle_mb": 347, "peak_gpu_mb": 3075, "peak_host_mb": 17835}
-{"time": "2026-11-03 05:05:59", "label": "ogbn-arxiv row3 seed1", "rc": 0, "wall_s": 100, "gpu_idle_mb": 347, "peak_gpu_mb": 3077, "peak_host_mb": 17148}
-{"time": "2026-11-03 05:07:31", "label": "ogbn-arxiv row3 seed2", "rc": 0, "wall_s": 92, "gpu_idle_mb": 347, "peak_gpu_mb": 3033, "peak_host_mb": 17562}
 {"time": "2026-11-03 05:16:29", "label": "ogbn-products full", "rc": 0, "wall_s": 383, "gpu_idle_mb": 347, "peak_gpu_mb": 20857, "peak_host_mb": 11155}
 {"time": "2026-11-03 06:34:08", "label": "ogbn-products cluster", "rc": 0, "wall_s": 4659, "gpu_idle_mb": 347, "peak_gpu_mb": 14199, "peak_host_mb": 11127}
-{"time": "2026-11-03 07:21:18", "label": "ogbn-products row5 seed0", "rc": 0, "wall_s": 2829, "gpu_idle_mb": 347, "peak_gpu_mb": 4576, "peak_host_mb": 26027}
-{"time": "2026-11-03 07:39:47", "label": "ogbn-products row5 seed1", "rc": 0, "wall_s": 1022, "gpu_idle_mb": 347, "peak_gpu_mb": 4594, "peak_host_mb": 24910}
-{"time": "2026-11-03 07:56:48", "label": "ogbn-products row5 seed2", "rc": 0, "wall_s": 1021, "gpu_idle_mb": 347, "peak_gpu_mb": 4598, "peak_host_mb": 24626}
-{"time": "2026-11-03 08:33:01", "label": "ogbn-products row4 seed0", "rc": 0, "wall_s": 2172, "gpu_idle_mb": 347, "peak_gpu_mb": 3892, "peak_host_mb": 26225}
-{"time": "2026-11-03 08:49:50", "label": "ogbn-products row4 seed1", "rc": 0, "wall_s": 920, "gpu_idle_mb": 347, "peak_gpu_mb": 3900, "peak_host_mb": 23552}
-{"time": "2026-11-03 09:05:09", "label": "ogbn-products row4 seed2", "rc": 0, "wall_s": 918, "gpu_idle_mb": 347, "peak_gpu_mb": 3912, "peak_host_mb": 23276}
-{"time": "2026-11-03 09:49:33", "label": "ogbn-products row3 seed0", "rc": 0, "wall_s": 2664, "gpu_idle_mb": 347, "peak_gpu_mb": 3113, "peak_host_mb": 22475}
-{"time": "2026-11-03 10:04:44", "label": "ogbn-products row3 seed1", "rc": 0, "wall_s": 834, "gpu_idle_mb": 347, "peak_gpu_mb": 3095, "peak_host_mb": 18551}
-{"time": "2026-11-03 10:18:38", "label": "ogbn-products row3 seed2", "rc": 0, "wall_s": 834, "gpu_idle_mb": 347, "peak_gpu_mb": 3111, "peak_host_mb": 18693}
+{"time": "2026-11-25 21:48:19", "label": "ogbn-arxiv row4 seed0", "rc": 0, "wall_s": 173, "gpu_idle_mb": 413, "peak_gpu_mb": 3334, "peak_host_mb": 17459, "peak_host_jvm_mb": 5285, "peak_host_py_mb": 14503, "peak_host_py_pss_mb": 11078, "gpu_full": 0}
+{"time": "2026-11-25 21:50:43", "label": "ogbn-arxiv row4 seed1", "rc": 0, "wall_s": 106, "gpu_idle_mb": 413, "peak_gpu_mb": 3354, "peak_host_mb": 18505, "peak_host_jvm_mb": 5659, "peak_host_py_mb": 14324, "peak_host_py_pss_mb": 10889, "gpu_full": 0}
+{"time": "2026-11-25 21:52:18", "label": "ogbn-arxiv row4 seed2", "rc": 0, "wall_s": 95, "gpu_idle_mb": 413, "peak_gpu_mb": 3356, "peak_host_mb": 20513, "peak_host_jvm_mb": 6163, "peak_host_py_mb": 14349, "peak_host_py_pss_mb": 10906, "gpu_full": 0}
+{"time": "2026-11-25 21:53:45", "label": "ogbn-arxiv row3 seed0", "rc": 0, "wall_s": 87, "gpu_idle_mb": 413, "peak_gpu_mb": 3073, "peak_host_mb": 17552, "peak_host_jvm_mb": 8459, "peak_host_py_mb": 13392, "peak_host_py_pss_mb": 10089, "gpu_full": 0}
+{"time": "2026-11-25 21:55:42", "label": "ogbn-arxiv row3 seed1", "rc": 0, "wall_s": 89, "gpu_idle_mb": 413, "peak_gpu_mb": 3013, "peak_host_mb": 16954, "peak_host_jvm_mb": 5661, "peak_host_py_mb": 13389, "peak_host_py_pss_mb": 10099, "gpu_full": 0}
+{"time": "2026-11-25 21:57:12", "label": "ogbn-arxiv row3 seed2", "rc": 0, "wall_s": 90, "gpu_idle_mb": 413, "peak_gpu_mb": 3013, "peak_host_mb": 18175, "peak_host_jvm_mb": 5466, "peak_host_py_mb": 13359, "peak_host_py_pss_mb": 10056, "gpu_full": 0}
+{"time": "2026-11-25 21:58:51", "label": "ogbn-arxiv row5 seed0", "rc": 0, "wall_s": 99, "gpu_idle_mb": 413, "peak_gpu_mb": 3362, "peak_host_mb": 18718, "peak_host_jvm_mb": 5221, "peak_host_py_mb": 14265, "peak_host_py_pss_mb": 10844, "gpu_full": 0}
+{"time": "2026-11-25 22:01:17", "label": "ogbn-arxiv row5 seed1", "rc": 0, "wall_s": 110, "gpu_idle_mb": 413, "peak_gpu_mb": 3348, "peak_host_mb": 18295, "peak_host_jvm_mb": 4798, "peak_host_py_mb": 14304, "peak_host_py_pss_mb": 10887, "gpu_full": 0}
+{"time": "2026-11-25 22:03:02", "label": "ogbn-arxiv row5 seed2", "rc": 0, "wall_s": 104, "gpu_idle_mb": 413, "peak_gpu_mb": 3384, "peak_host_mb": 17858, "peak_host_jvm_mb": 5098, "peak_host_py_mb": 14366, "peak_host_py_pss_mb": 10933, "gpu_full": 0}
+{"time": "2026-11-25 22:21:16", "label": "reddit row4 seed0", "rc": 0, "wall_s": 344, "gpu_idle_mb": 413, "peak_gpu_mb": 4350, "peak_host_mb": 20959, "peak_host_jvm_mb": 16928, "peak_host_py_mb": 17417, "peak_host_py_pss_mb": 14017, "gpu_full": 0}
+{"time": "2026-11-25 22:27:09", "label": "reddit row4 seed1", "rc": 0, "wall_s": 287, "gpu_idle_mb": 413, "peak_gpu_mb": 4260, "peak_host_mb": 20966, "peak_host_jvm_mb": 17511, "peak_host_py_mb": 16890, "peak_host_py_pss_mb": 13485, "gpu_full": 0}
+{"time": "2026-11-25 22:31:52", "label": "reddit row4 seed2", "rc": 0, "wall_s": 283, "gpu_idle_mb": 413, "peak_gpu_mb": 4148, "peak_host_mb": 20830, "peak_host_jvm_mb": 15474, "peak_host_py_mb": 16685, "peak_host_py_pss_mb": 13266, "gpu_full": 0}
+{"time": "2026-11-25 22:36:03", "label": "reddit row3 seed0", "rc": 0, "wall_s": 251, "gpu_idle_mb": 413, "peak_gpu_mb": 5421, "peak_host_mb": 23316, "peak_host_jvm_mb": 10021, "peak_host_py_mb": 18868, "peak_host_py_pss_mb": 15585, "gpu_full": 0}
+{"time": "2026-11-25 22:41:08", "label": "reddit row3 seed1", "rc": 0, "wall_s": 259, "gpu_idle_mb": 413, "peak_gpu_mb": 5495, "peak_host_mb": 23862, "peak_host_jvm_mb": 9778, "peak_host_py_mb": 18957, "peak_host_py_pss_mb": 15666, "gpu_full": 0}
+{"time": "2026-11-25 22:45:21", "label": "reddit row3 seed2", "rc": 0, "wall_s": 253, "gpu_idle_mb": 413, "peak_gpu_mb": 5521, "peak_host_mb": 24251, "peak_host_jvm_mb": 9992, "peak_host_py_mb": 19435, "peak_host_py_pss_mb": 16136, "gpu_full": 0}
+{"time": "2026-11-25 22:50:12", "label": "reddit row5 seed0", "rc": 0, "wall_s": 291, "gpu_idle_mb": 413, "peak_gpu_mb": 6064, "peak_host_mb": 25136, "peak_host_jvm_mb": 10074, "peak_host_py_mb": 20781, "peak_host_py_pss_mb": 17328, "gpu_full": 0}
+{"time": "2026-11-25 22:55:58", "label": "reddit row5 seed1", "rc": 0, "wall_s": 290, "gpu_idle_mb": 413, "peak_gpu_mb": 6056, "peak_host_mb": 27049, "peak_host_jvm_mb": 11197, "peak_host_py_mb": 20715, "peak_host_py_pss_mb": 17306, "gpu_full": 0}
+{"time": "2026-11-25 23:00:55", "label": "reddit row5 seed2", "rc": 0, "wall_s": 297, "gpu_idle_mb": 413, "peak_gpu_mb": 5938, "peak_host_mb": 25092, "peak_host_jvm_mb": 11374, "peak_host_py_mb": 20856, "peak_host_py_pss_mb": 17436, "gpu_full": 0}
+{"time": "2026-11-25 23:25:23", "label": "ogbn-products row4 seed0", "rc": 0, "wall_s": 756, "gpu_idle_mb": 413, "peak_gpu_mb": 3940, "peak_host_mb": 22615, "peak_host_jvm_mb": 18960, "peak_host_py_mb": 17940, "peak_host_py_pss_mb": 14764, "gpu_full": 0}
+{"time": "2026-11-25 23:37:07", "label": "ogbn-products row4 seed1", "rc": 0, "wall_s": 631, "gpu_idle_mb": 413, "peak_gpu_mb": 3918, "peak_host_mb": 20648, "peak_host_jvm_mb": 17875, "peak_host_py_mb": 16993, "peak_host_py_pss_mb": 13680, "gpu_full": 0}
+{"time": "2026-11-25 23:47:39", "label": "ogbn-products row4 seed2", "rc": 0, "wall_s": 632, "gpu_idle_mb": 413, "peak_gpu_mb": 3926, "peak_host_mb": 20619, "peak_host_jvm_mb": 17920, "peak_host_py_mb": 16628, "peak_host_py_pss_mb": 13448, "gpu_full": 0}
+{"time": "2026-11-25 23:58:36", "label": "ogbn-products row3 seed0", "rc": 0, "wall_s": 656, "gpu_idle_mb": 413, "peak_gpu_mb": 3097, "peak_host_mb": 18506, "peak_host_jvm_mb": 17873, "peak_host_py_mb": 14098, "peak_host_py_pss_mb": 10934, "gpu_full": 0}
+{"time": "2026-11-26 00:10:51", "label": "ogbn-products row3 seed1", "rc": 0, "wall_s": 673, "gpu_idle_mb": 413, "peak_gpu_mb": 3097, "peak_host_mb": 18708, "peak_host_jvm_mb": 18034, "peak_host_py_mb": 14051, "peak_host_py_pss_mb": 10815, "gpu_full": 0}
+{"time": "2026-11-26 00:21:44", "label": "ogbn-products row3 seed2", "rc": 0, "wall_s": 653, "gpu_idle_mb": 413, "peak_gpu_mb": 3097, "peak_host_mb": 18845, "peak_host_jvm_mb": 17914, "peak_host_py_mb": 14140, "peak_host_py_pss_mb": 10905, "gpu_full": 0}
+{"time": "2026-11-26 00:34:04", "label": "ogbn-products row5 seed0", "rc": 0, "wall_s": 740, "gpu_idle_mb": 413, "peak_gpu_mb": 4674, "peak_host_mb": 22377, "peak_host_jvm_mb": 18343, "peak_host_py_mb": 18029, "peak_host_py_pss_mb": 14719, "gpu_full": 0}
+{"time": "2026-11-26 00:48:02", "label": "ogbn-products row5 seed1", "rc": 0, "wall_s": 765, "gpu_idle_mb": 413, "peak_gpu_mb": 4684, "peak_host_mb": 22583, "peak_host_jvm_mb": 18382, "peak_host_py_mb": 18079, "peak_host_py_pss_mb": 14786, "gpu_full": 0}
+{"time": "2026-11-26 01:00:08", "label": "ogbn-products row5 seed2", "rc": 0, "wall_s": 726, "gpu_idle_mb": 413, "peak_gpu_mb": 4686, "peak_host_mb": 22557, "peak_host_jvm_mb": 18302, "peak_host_py_mb": 17995, "peak_host_py_pss_mb": 14687, "gpu_full": 0}

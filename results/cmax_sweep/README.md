@@ -1,6 +1,6 @@
 # C_max sweep on ogbn-products
 
-Table 4 row 5 (recursive Leiden units, GraphSAGE, minor communities dropped, 8 workers sharing the GPU, the row 8b
+Table 4 row 5 (ParallelLeiden units, GraphSAGE, minor communities dropped, 8 workers sharing the GPU, the row 8b
 layout of Table 3 with the 2 MB row-group floor) at C_max = 5,000, 20,000 and 40,000. Seed 0 runs Phases 1-2 and
 Stage 3b, seeds 1-2 Phase 2 and Stage 3b; after seed 0 the run's units and the global tables (macro-graph, community
 map, unit plan) are read cold with the S3 cost model (20 ms + 80 MB/s per GET), 20 readers, 3 runs.
@@ -18,9 +18,9 @@ alone on its stored view (`../backbones/sage/`, ogbn-products).
 
 | C_max | Major units | Stored MV_unit (GB) | Cold Read (s): units + global | Stage 3 Train (s) | Peak GPU (GB) | Test Acc (%) |
 |---|---|---|---|---|---|---|
-| 5,000 | 1,188 | 2.14 | 11.5 (10.9 ± 0.2 + 0.58 ± 0.03) | 578.1 ± 2.7 | 4.8 | 75.66 ± 0.03 |
-| 10,000 | 610 | 2.16 | 8.5 (7.9 ± 0.2 + 0.58 ± 0.02) | 297.9 ± 0.7 | 4.6 | 75.96 ± 0.06 |
-| 20,000 | 317 | 2.18 | 8.3 (7.8 ± 0.1 + 0.57 ± 0.02) | 225.1 ± 3.8 | 5.2 | 76.31 ± 0.13 |
-| 40,000 | 171 | 2.20 | 9.1 (8.5 ± 0.3 + 0.58 ± 0.04) | 205.6 ± 3.8 | 7.5 | 76.62 ± 0.11 |
+| 5,000 | 1,198 | 2.14 | 11.1 (10.5 ± 0.3 + 0.59 ± 0.00) | 571.3 ± 2.8 | 4.9 | 75.49 ± 0.06 |
+| 10,000 | 633 | 2.16 | 8.9 (8.4 ± 0.3 + 0.55 ± 0.02) | 299.0 ± 0.5 | 4.7 | 76.21 ± 0.13 |
+| 20,000 | 332 | 2.18 | 8.3 (7.7 ± 0.1 + 0.58 ± 0.01) | 221.4 ± 3.8 | 5.3 | 76.11 ± 0.17 |
+| 40,000 | 193 | 2.19 | 8.8 (8.2 ± 0.2 + 0.59 ± 0.01) | 205.8 ± 0.8 | 7.9 | 76.71 ± 0.17 |
 
 Mean ± sample std over seeds 0-2 (Stage 3, accuracy) or 3 cold runs (reads); peak GPU = the largest over the seeds.
