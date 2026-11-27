@@ -127,6 +127,11 @@ r8a = {}
 for r in load(A, "read_coalesce_8a.jsonl"):
     r8a.setdefault(r["dataset"], []).append(r)
 c8a = {r["dataset"]: r for r in csv.DictReader(open(os.path.join(A, "summary_row8a.csv"))) if r["layout"] == "merged_blk"}
+w8a = [r for r in load(A, "write_8a_x3.jsonl") if r["kind"] == "layout"]
+assert len(w8a) == 3 and all(r["dataset"] == "ogbn-products" and r["layout"] == "merged_blk" for r in w8a)
+check("row 8a products write (s)", "39.9 ± 0.5", ms([x for r in w8a for x in r["write_s"]]))
+check("row 8a products files (<1 MB), every write", "1,268 (622)",
+      ",".join(sorted({f"{sum(s['files'] for s in r['storage'].values()):,} ({sum(s['files_lt_1mb'] for s in r['storage'].values()):,})" for r in w8a})))
 check("row 8a products read GB (ampl.)", "2.42 (1.1x)",
       f"{st.mean(r['bytes'] for r in r8a['ogbn-products']) / 1e9:.2f} ({float(c8a['ogbn-products']['amplification']):.1f}x)")
 for ds, p in (("ogbn-products", "8.4 ± 0.1"), ("ogbn-arxiv", "0.9 ± 0.1"), ("reddit", "6.8 ± 0.4")):

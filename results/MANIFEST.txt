@@ -90,3 +90,4 @@ layout_checks/tableA_ogbn-products_full20.md: removed (superseded by the rerun; 
 1_tableA_storage/rowgroup_floor_sweep/read_f16.jsonl  <-  results/nk_rerun/rgfloor/read_f16.jsonl  (all 9 lines)
 1_tableA_storage/unit_counts.jsonl  <-  results/nk_rerun/tableA/unit_counts.jsonl  (all 4 lines)
 1_tableA_storage/unit_probe.jsonl: removed (earlier partition; unit_counts.jsonl replaces it; in the git history)
+1_tableA_storage/write_8a_x3.jsonl  <-  results/nk_rerun/tableA/write_8a_x3.jsonl  (all 6 lines; row 8a on ogbn-products written 3 times, one session each)
