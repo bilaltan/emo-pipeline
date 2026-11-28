@@ -91,3 +91,18 @@ layout_checks/tableA_ogbn-products_full20.md: removed (superseded by the rerun; 
 1_tableA_storage/unit_counts.jsonl  <-  results/nk_rerun/tableA/unit_counts.jsonl  (all 4 lines)
 1_tableA_storage/unit_probe.jsonl: removed (earlier partition; unit_counts.jsonl replaces it; in the git history)
 1_tableA_storage/write_8a_x3.jsonl  <-  results/nk_rerun/tableA/write_8a_x3.jsonl  (all 6 lines; row 8a on ogbn-products written 3 times, one session each)
+EMR end-to-end run (2026-11-27, ParallelLeiden partition; a first attempt that stopped at the unit read is left out)
+4_aws_emr/e2e/e2e_train.jsonl  <-  results/aws/e2e/e2e_train.jsonl  (all 24 lines)
+4_aws_emr/e2e/e2e_read.jsonl  <-  results/aws/e2e/e2e_read.jsonl  (all 24 lines)
+4_aws_emr/e2e/expA_read.jsonl  <-  results/aws/e2e/expA_read.jsonl  (all 18 lines)
+4_aws_emr/e2e/lp_phase2.jsonl  <-  results/aws/e2e/lp_phase2.jsonl  (all 1 lines)
+4_aws_emr/e2e/counts_local_nk.jsonl  <-  results/aws/e2e/counts_local_nk.jsonl  (JSON lines only; Spark's start-up banner left out)
+4_aws_emr/e2e/upload_check.jsonl  <-  results/aws/e2e/upload_check.jsonl  (JSON lines only; Spark's start-up banner left out)
+4_aws_emr/e2e/SUMMARY.md  <-  results/aws/e2e/SUMMARY.md  (all 26 lines)
+4_aws_emr/e2e/logs/e2e1.log  <-  results/aws/e2e/logs/e2e1.log
+4_aws_emr/e2e/logs/e2e2.log  <-  results/aws/e2e/logs/e2e2.log
+4_aws_emr/e2e/logs/e2e4.log  <-  results/aws/e2e/logs/e2e4.log
+4_aws_emr/e2e/logs/e2e8.log  <-  results/aws/e2e/logs/e2e8.log
+4_aws_emr/e2e/logs/expA-nk.log  <-  results/aws/e2e/logs/expA-nk.log
+4_aws_emr/e2e/logs/lp-p24.log  <-  results/aws/e2e/logs/lp-p24.log
+4_aws_emr/e2e/logs/smoke-nk.log  <-  results/aws/e2e/logs/smoke-nk.log

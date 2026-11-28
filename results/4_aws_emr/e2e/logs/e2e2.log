@@ -1,0 +1,356 @@
+== 2026-11-27T23:22:09Z e2e (code aa9fc57)
+Total Nodes:2
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-35-25.ec2.internal:8041	        RUNNING	ip-172-31-35-25.ec2.internal:8042	                           0
+ip-172-31-40-212.ec2.internal:8041	        RUNNING	ip-172-31-40-212.ec2.internal:8042	                           0
+== 2026-11-27T23:22:10Z row 5 N=2 W=8 seed 0 Phase 2 + Stage 3b
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/27 23:22:16 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-products / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (2,449,029 nodes, 123,718,024 edges)  [0.0s]
+
+============================================================
+  PHASE 1 — Community Detection: ogbn-products
+============================================================
+  Graph loaded: 2,449,029 nodes | 123,718,024 edges  [14.9s]
+
+  ── [NK_LEIDEN] (Loaded from S3 Checkpoint) ──
+    ✓ Loaded 53,564 communities, skipping detection.
+
+============================================================
+  PHASE 2 — Partitioning: ogbn-products
+============================================================
+
+  ── [NK_LEIDEN]  tag=local_ogbn-products_nk_leiden_c10000 ──
+  Valid(≥100)=633
+  Halo capped at min(members, 10,000 - members): 590 units above it
+  Edges kept: 113,194,910 (91.5%)
+  Row group (√ rule): 2 MB from ~2,399 MB over 633 units
+  p2_layout=hive_merged: 0 small communities -> 0 shared partitions; 633 own partitions
+  ✓ [nk_leiden] Phase 2 done in 303.3s (materialized partition table, hive_merged layout)
+    steps: build_s 66.3, plan_s 63.3, write_s 144.9, macro_s 28.8
+  [Phase 3b] p2_nodes is materialized; node loading: direct
+  Dataset: ogbn-products | Algorithm: nk_leiden
+    - Major communities (>= 100): 633
+    - Minor communities (< 100): 52931
+    - CaaN macro-graph read from Phase 2 in 4.3s (633 super-nodes, 65,190 minor nodes, 293,250 edges)
+
+============================================================
+  PHASE 3b — GNN Training (CaaN): ogbn-products / nk_leiden / sage
+  tag=local_ogbn-products_nk_leiden_c10000
+============================================================
+  Warning: Skipped warm-start driver pre-training: warm start disabled
+  ✓ Minor-community nodes scored by the global model / by units: test 0.7477 / 0.7477, val 0.8974 / 0.8974 (0.1% of minor test nodes held by a trained unit; reported: global)
+  ✓ Unit reads: 235.8 s over all tasks, 2,548 GETs, 2.18 GiB (s3_emu=(0.0, 0.0))
+  ✓ Mean CaaN comm acc = 0.7611
+  ✓ Weighted CaaN comm acc = 0.7477
+  ✓ Wall time: 364.4s
+    ✓ Saved checkpoint locally: /opt/lakegrl/lakegrl-code/data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-products_nk_leiden_sage_macro.parquet
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      53564
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        0.7477
+  Stage 3b link AUC        0.5000
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         733.6s
+
+  appended to results/aws/e2e/e2e_train.jsonl
+== results/aws/e2e/work/ogbn-products_row5_N2.json: 633 bins, 633 work items, 8 readers (Spark tasks), GET = count
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/27 23:34:56 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 0:     30.1 s     2,548 GETs     2.34 GB | 4,736,388 node rows, 113,194,910 edges | 193f7f36
+26/11/27 23:35:50 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 1:     25.2 s     2,548 GETs     2.34 GB | 4,736,388 node rows, 113,194,910 edges | 193f7f36
+26/11/27 23:36:39 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 2:     25.3 s     2,548 GETs     2.34 GB | 4,736,388 node rows, 113,194,910 edges | 193f7f36
+== 2026-11-27T23:37:28Z row 5 N=2 W=8 seed 1 Phase 2 + Stage 3b
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/27 23:37:34 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-products / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (2,449,029 nodes, 123,718,024 edges)  [0.0s]
+
+============================================================
+  PHASE 1 — Community Detection: ogbn-products
+============================================================
+  Graph loaded: 2,449,029 nodes | 123,718,024 edges  [14.6s]
+
+  ── [NK_LEIDEN] (Loaded from S3 Checkpoint) ──
+    ✓ Loaded 53,564 communities, skipping detection.
+
+============================================================
+  PHASE 2 — Partitioning: ogbn-products
+============================================================
+
+  ── [NK_LEIDEN]  tag=local_ogbn-products_nk_leiden_c10000 ──
+  Valid(≥100)=633
+  Halo capped at min(members, 10,000 - members): 590 units above it
+  Edges kept: 113,194,910 (91.5%)
+  Row group (√ rule): 2 MB from ~2,399 MB over 633 units
+  p2_layout=hive_merged: 0 small communities -> 0 shared partitions; 633 own partitions
+  ✓ [nk_leiden] Phase 2 done in 306.5s (materialized partition table, hive_merged layout)
+    steps: build_s 66.8, plan_s 58.7, write_s 147.0, macro_s 33.9
+  [Phase 3b] p2_nodes is materialized; node loading: direct
+  Dataset: ogbn-products | Algorithm: nk_leiden
+    - Major communities (>= 100): 633
+    - Minor communities (< 100): 52931
+    - CaaN macro-graph read from Phase 2 in 3.7s (633 super-nodes, 65,190 minor nodes, 293,250 edges)
+
+============================================================
+  PHASE 3b — GNN Training (CaaN): ogbn-products / nk_leiden / sage
+  tag=local_ogbn-products_nk_leiden_c10000
+============================================================
+  Warning: Skipped warm-start driver pre-training: warm start disabled
+  ✓ Minor-community nodes scored by the global model / by units: test 0.7454 / 0.7454, val 0.8975 / 0.8975 (0.1% of minor test nodes held by a trained unit; reported: global)
+  ✓ Unit reads: 231.5 s over all tasks, 2,548 GETs, 2.18 GiB (s3_emu=(0.0, 0.0))
+  ✓ Mean CaaN comm acc = 0.7605
+  ✓ Weighted CaaN comm acc = 0.7454
+  ✓ Wall time: 366.6s
+    ✓ Saved checkpoint locally: /opt/lakegrl/lakegrl-code/data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-products_nk_leiden_sage_macro.parquet
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      53564
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        0.7454
+  Stage 3b link AUC        0.5000
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         736.7s
+
+  appended to results/aws/e2e/e2e_train.jsonl
+== 2026-11-27T23:50:08Z row 5 N=2 W=8 seed 2 Phase 2 + Stage 3b
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/27 23:50:15 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-products / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (2,449,029 nodes, 123,718,024 edges)  [0.0s]
+
+============================================================
+  PHASE 1 — Community Detection: ogbn-products
+============================================================
+  Graph loaded: 2,449,029 nodes | 123,718,024 edges  [14.7s]
+
+  ── [NK_LEIDEN] (Loaded from S3 Checkpoint) ──
+    ✓ Loaded 53,564 communities, skipping detection.
+
+============================================================
+  PHASE 2 — Partitioning: ogbn-products
+============================================================
+
+  ── [NK_LEIDEN]  tag=local_ogbn-products_nk_leiden_c10000 ──
+  Valid(≥100)=633
+  Halo capped at min(members, 10,000 - members): 590 units above it
+  Edges kept: 113,194,910 (91.5%)
+  Row group (√ rule): 2 MB from ~2,399 MB over 633 units
+  p2_layout=hive_merged: 0 small communities -> 0 shared partitions; 633 own partitions
+  ✓ [nk_leiden] Phase 2 done in 296.9s (materialized partition table, hive_merged layout)
+    steps: build_s 66.0, plan_s 57.6, write_s 144.7, macro_s 28.6
+  [Phase 3b] p2_nodes is materialized; node loading: direct
+  Dataset: ogbn-products | Algorithm: nk_leiden
+    - Major communities (>= 100): 633
+    - Minor communities (< 100): 52931
+    - CaaN macro-graph read from Phase 2 in 4.0s (633 super-nodes, 65,190 minor nodes, 293,250 edges)
+
+============================================================
+  PHASE 3b — GNN Training (CaaN): ogbn-products / nk_leiden / sage
+  tag=local_ogbn-products_nk_leiden_c10000
+============================================================
+  Warning: Skipped warm-start driver pre-training: warm start disabled
+  ✓ Minor-community nodes scored by the global model / by units: test 0.7452 / 0.7452, val 0.8970 / 0.8970 (0.1% of minor test nodes held by a trained unit; reported: global)
+  ✓ Unit reads: 231.5 s over all tasks, 2,548 GETs, 2.18 GiB (s3_emu=(0.0, 0.0))
+  ✓ Mean CaaN comm acc = 0.7606
+  ✓ Weighted CaaN comm acc = 0.7452
+  ✓ Wall time: 364.1s
+    ✓ Saved checkpoint locally: /opt/lakegrl/lakegrl-code/data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-products_nk_leiden_sage_macro.parquet
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      53564
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        0.7452
+  Stage 3b link AUC        0.5000
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         725.1s
+
+  appended to results/aws/e2e/e2e_train.jsonl
+== 2026-11-28T00:02:38Z row 4 N=2 W=8 seed 0 Phase 2 + Stage 3b
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 00:02:44 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-products / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (2,449,029 nodes, 123,718,024 edges)  [0.0s]
+
+============================================================
+  PHASE 1 — Community Detection: ogbn-products
+============================================================
+  Graph loaded: 2,449,029 nodes | 123,718,024 edges  [15.8s]
+
+  ── [NK_LEIDEN] (Loaded from S3 Checkpoint) ──
+    ✓ Loaded 53,069 communities, skipping detection.
+
+============================================================
+  PHASE 2 — Partitioning: ogbn-products
+============================================================
+
+  ── [NK_LEIDEN]  tag=local_ogbn-products_nk_leiden ──
+  Valid(≥100)=87
+  Edges kept: 123,639,424 (99.9%)
+  Row group (√ rule): 2 MB from ~2,683 MB over 811 units
+  p2_layout=hive_merged: 0 small communities -> 0 shared partitions; 87 own partitions
+  ✓ [nk_leiden] Phase 2 done in 217.6s (materialized partition table, hive_merged layout)
+    steps: build_s 18.1, plan_s 40.7, write_s 131.3, macro_s 27.6
+  [Phase 3b] p2_nodes is materialized; node loading: direct
+  Dataset: ogbn-products | Algorithm: nk_leiden
+    - Major communities (>= 100): 87
+    - Minor communities (< 100): 52982
+    - CaaN macro-graph read from Phase 2 in 3.7s (87 super-nodes, 66,008 minor nodes, 83,298 edges)
+
+============================================================
+  PHASE 3b — GNN Training (CaaN): ogbn-products / nk_leiden / sage
+  tag=local_ogbn-products_nk_leiden
+============================================================
+  Warning: Skipped warm-start driver pre-training: warm start disabled
+    - Bounded blocks: 87 communities -> 811 training units (cap 10,000 rows/unit); 50 oversized split (largest community 439,907 rows incl. halo).
+  ✓ Minor-community nodes scored by the global model / by units: test 0.6796 / 0.6797, val 0.8414 / 0.8414 (1.4% of minor test nodes held by a trained unit; reported: global)
+  ✓ Unit reads: 288.1 s over all tasks, 2,246 GETs, 5.42 GiB (s3_emu=(0.0, 0.0))
+  ✓ Mean CaaN comm acc = 0.6658
+  ✓ Weighted CaaN comm acc = 0.6796
+  ✓ Wall time: 283.9s
+    ✓ Saved checkpoint locally: /opt/lakegrl/lakegrl-code/data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-products_nk_leiden_sage_macro.parquet
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      53069
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        0.6796
+  Stage 3b link AUC        0.5000
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         568.3s
+
+  appended to results/aws/e2e/e2e_train.jsonl
+== results/aws/e2e/work/ogbn-products_row4_N2.json: 811 bins, 811 work items, 8 readers (Spark tasks), GET = count
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 00:12:36 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 0:     30.8 s     2,388 GETs     5.83 GB | 5,335,172 node rows, 123,639,424 edges | caff2a34
+26/11/28 00:13:30 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 1:     30.2 s     2,388 GETs     5.83 GB | 5,335,172 node rows, 123,639,424 edges | caff2a34
+26/11/28 00:14:24 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 2:     29.8 s     2,388 GETs     5.83 GB | 5,335,172 node rows, 123,639,424 edges | caff2a34
+== 2026-11-28T00:15:17Z row 4 N=2 W=8 seed 1 --stage3-only
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 00:15:23 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-products / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (2,449,029 nodes, 123,718,024 edges)  [0.0s]
+  [Phase 3b] p2_nodes is materialized; node loading: direct
+  Dataset: ogbn-products | Algorithm: nk_leiden
+    - Major communities (>= 100): 87
+    - Minor communities (< 100): 52982
+    - CaaN macro-graph read from Phase 2 in 3.4s (87 super-nodes, 66,008 minor nodes, 83,298 edges)
+
+============================================================
+  PHASE 3b — GNN Training (CaaN): ogbn-products / nk_leiden / sage
+  tag=local_ogbn-products_nk_leiden
+============================================================
+  Warning: Skipped warm-start driver pre-training: warm start disabled
+    - Bounded blocks: 87 communities -> 811 training units (cap 10,000 rows/unit); 50 oversized split (largest community 439,907 rows incl. halo).
+  ✓ Minor-community nodes scored by the global model / by units: test 0.6766 / 0.6766, val 0.8411 / 0.8411 (1.4% of minor test nodes held by a trained unit; reported: global)
+  ✓ Unit reads: 263.7 s over all tasks, 2,246 GETs, 5.42 GiB (s3_emu=(0.0, 0.0))
+  ✓ Mean CaaN comm acc = 0.6662
+  ✓ Weighted CaaN comm acc = 0.6766
+  ✓ Wall time: 291.5s
+    ✓ Saved checkpoint locally: /opt/lakegrl/lakegrl-code/data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-products_nk_leiden_sage_macro.parquet
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      —
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        0.6766
+  Stage 3b link AUC        0.5000
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         342.1s
+
+  appended to results/aws/e2e/e2e_train.jsonl
+== 2026-11-28T00:21:22Z row 4 N=2 W=8 seed 2 --stage3-only
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 00:21:28 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-products / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (2,449,029 nodes, 123,718,024 edges)  [0.0s]
+  [Phase 3b] p2_nodes is materialized; node loading: direct
+  Dataset: ogbn-products | Algorithm: nk_leiden
+    - Major communities (>= 100): 87
+    - Minor communities (< 100): 52982
+    - CaaN macro-graph read from Phase 2 in 3.3s (87 super-nodes, 66,008 minor nodes, 83,298 edges)
+
+============================================================
+  PHASE 3b — GNN Training (CaaN): ogbn-products / nk_leiden / sage
+  tag=local_ogbn-products_nk_leiden
+============================================================
+  Warning: Skipped warm-start driver pre-training: warm start disabled
+    - Bounded blocks: 87 communities -> 811 training units (cap 10,000 rows/unit); 50 oversized split (largest community 439,907 rows incl. halo).
+  ✓ Minor-community nodes scored by the global model / by units: test 0.6767 / 0.6768, val 0.8429 / 0.8429 (1.4% of minor test nodes held by a trained unit; reported: global)
+  ✓ Unit reads: 262.5 s over all tasks, 2,254 GETs, 5.42 GiB (s3_emu=(0.0, 0.0))
+  ✓ Mean CaaN comm acc = 0.6659
+  ✓ Weighted CaaN comm acc = 0.6767
+  ✓ Wall time: 288.9s
+    ✓ Saved checkpoint locally: /opt/lakegrl/lakegrl-code/data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-products_nk_leiden_sage_macro.parquet
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      —
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        0.6767
+  Stage 3b link AUC        0.5000
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         337.4s
+
+  appended to results/aws/e2e/e2e_train.jsonl
+== 2026-11-28T00:27:22Z e2e done

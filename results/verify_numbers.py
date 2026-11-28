@@ -512,73 +512,91 @@ for d, (pload, pfin) in (("ogbn-products", ("25.5 / 51.3", "73.17 / 76.21")), ("
           f"{st.mean(r['stage3b_node_acc'] * 100 for r in lr_ if r['epochs'] == 100):.2f}")
 
 # ---------------------------------------------------------------- 4.4 AWS
-section("4.4 Exp A: cold reads on S3 (16 readers, 3 runs; earlier T_pi, to be rerun on EMR)")
+E2 = os.path.join(W, "e2e")
+section("4.4 Table 6 on real S3 (ParallelLeiden partition; N = 4, 16 readers, 3 cold runs)")
 ea = {}
-for r in load(W, "expA_and_W_sweep", "expA_read.jsonl"):
+for r in load(E2, "expA_read.jsonl"):
     ea.setdefault(r["layout"], []).append(r)
-paper_a = {"join": ("244.1 ± 10.7", "34,419", "614.2"), "mv": ("37.8 ± 14.1", "7,664", "7.42"),
-           "hive": ("667.4 ± 128.5", "116,778", "2.40"), "merged_blk": ("16.1 ± 1.9", "2,495", "2.28")}
+paper_a = {"join": ("245.7 ± 10.3", "35,459", "637.2"), "mv": ("37.9 ± 12.4", "7,715", "7.64"),
+           "hive": ("641.3 ± 133.5", "117,446", "2.40"), "merged_rg": ("16.1 ± 3.1", "2,587", "2.36"),
+           "merged_blk": ("15.8 ± 2.9", "2,587", "2.28")}
 for lay, (pt, pgets, pgb) in paper_a.items():
     v = ea[lay]
+    assert len(v) == 3 and {r["procs"] for r in v} == {16}
     check(f"S3 {lay} read (s)", pt, ms([r["wall_s"] for r in v]))
     check(f"S3 {lay} GETs", pgets, f"{round(st.mean(r['gets'] for r in v)):,}")
     check(f"S3 {lay} GB", pgb, f"{st.mean(r['bytes'] for r in v) / 1e9:.{1 if lay == 'join' else 2}f}")
+    check(f"S3 {lay}: the rows of Table 3", c8b["check_md5"], ",".join(sorted({r["check_md5"] for r in v})))
 lq = ea["liquid"]
-k = lq[0].get("bin_sample", 10)  # every k-th work item read; the table row shows k x the measured values
-check("S3 Liquid sample: read (s), GETs, GB", "620.7, 2,168, 131.4",
-      f"{st.mean(r['wall_s'] for r in lq):.1f}, {round(st.mean(r['gets'] for r in lq)):,}, "
-      f"{st.mean(r['bytes'] for r in lq) / 1e9:.1f}")
-check("S3 Liquid row: read (s), GETs, GB", "~6,207, ~21,680, ~1,314",
+k = lq[0]["bin_sample"]  # every k-th work item read; the table row shows k x the measured values
+check("S3 Liquid sample: readers, work items", "3, every 10th", f"{','.join(sorted({str(r['procs']) for r in lq}))}, every {k}th")
+check("S3 Liquid sample: read (s), GETs, GB", "616.5, 2,265, 136.9",
+      f"{st.mean(r['wall_s'] for r in lq):.1f}, {round(st.mean(r['gets'] for r in lq)):,}, {st.mean(r['bytes'] for r in lq) / 1e9:.1f}")
+check("S3 Liquid row: read (s), GETs, GB", "~6,165, ~22,650, ~1,369",
       f"~{st.mean(r['wall_s'] for r in lq) * k:,.0f}, ~{round(st.mean(r['gets'] for r in lq)) * k:,}, "
       f"~{st.mean(r['bytes'] for r in lq) * k / 1e9:,.0f}")
+check("S3 Liquid sample: the rows of Table 3's sample", ",".join(sorted({r["check_md5"] for r in reads[("ogbn-products", "liquid")]})),
+      ",".join(sorted({r["check_md5"] for r in lq})))
 sm = lambda lay: st.mean(r["wall_s"] for r in ea[lay])  # noqa: E731
-check("8b vs MV / join / partitionBy", "2.3x / 15x / 41x",
+check("8b vs MV / join / partitionBy", "2.4x / 16x / 41x",
       f"{sm('mv') / sm('merged_blk'):.1f}x / {sm('join') / sm('merged_blk'):.0f}x / {sm('hive') / sm('merged_blk'):.0f}x")
-cl = load(W, "expA_and_W_sweep", "counts_local.jsonl")
-check("tables counted locally (EMR counts in logs/smoke.log)", "27", f"{len(cl)}")
+check("row 7 vs 8b: bytes, GETs", "1.038, same",
+      f"{st.mean(r['bytes'] for r in ea['merged_rg']) / st.mean(r['bytes'] for r in ea['merged_blk']):.3f}, "
+      f"{'same' if {r['gets'] for r in ea['merged_rg']} == {r['gets'] for r in ea['merged_blk']} else 'differ'}")
+cl = load(E2, "counts_local_nk.jsonl")
+up_ = load(E2, "upload_check.jsonl")
+check("uploaded inputs: tables counted locally / same files and sizes on S3", "22 / 22",
+      f"{len(cl)} / {sum(r['ok'] for r in up_)}")
 
-section("4.4 node scaling (LakeGRL, rows = N = 1, 2, 4, 8 core nodes; earlier T_pi, to be rerun on EMR)")
-nr, nt = {}, {}
-for r in load(W, "node_scaling", "nodes_read.jsonl"):
-    nr.setdefault((r["row"], r["spark_executors"]), []).append(r)
-for r in load(W, "node_scaling", "nodes_train.jsonl"):
-    r["t3"] = ph(r, "phase3b")
-    nt.setdefault((str(row_of(r)), r["spark_executors"]), []).append(r)
-tkey = "t3"   # Stage 3 wall time (phase3b; Spark start-up is outside it)
-paper_n = {4: ("58.8 ± 6.6", "1.00", "696.6 ± 1.2", "1.00", "74.25 ± 0.25"),
-           8: ("28.6 ± 3.2", "2.06", "368.3 ± 1.2", "1.89", "74.25 ± 0.25"),
-           16: ("15.0 ± 1.6", "3.93", "209.2 ± 1.9", "3.33", "74.25 ± 0.25"),
-           32: ("8.7 ± 1.3", "6.75", "134.2 ± 1.7", "5.19", "74.25 ± 0.25")}
-r1 = st.mean(r["wall_s"] for r in nr[("5", 4)])
-t1_ = st.mean(r[tkey] for r in nt[("5", 4)])
-for wk, (prd, prs, ptr, pts, pac) in paper_n.items():
-    rd = [r["wall_s"] for r in nr[("5", wk)]]
-    tr = [r[tkey] for r in nt[("5", wk)]]
-    ac = [r["stage3b_node_acc"] * 100 for r in nt[("5", wk)]]
-    assert len(rd) == len(tr) == 3
-    check(f"W={wk} read (s)", prd, ms(rd))
-    check(f"W={wk} read speedup", prs, f"{r1 / st.mean(rd):.2f}")
-    check(f"W={wk} train (s)", ptr, ms(tr))
-    check(f"W={wk} train speedup", pts, f"{t1_ / st.mean(tr):.2f}")
-    check(f"W={wk} accuracy (%)", pac, ms(ac, 2))
-check("speedup 1 -> 4 nodes, share of linear", "83%", f"{t1_ / st.mean(r[tkey] for r in nt[('5', 16)]) / 4 * 100:.0f}%")
-check("speedup 1 -> 8 nodes, share of linear", "65%", f"{t1_ / st.mean(r[tkey] for r in nt[('5', 32)]) / 8 * 100:.0f}%")
+section("4.4 end-to-end on EMR: Phase 2 and Stage 3b on N = 1, 2, 4, 8 core nodes (W = 4N)")
+et, er = {}, {}
+for r in load(E2, "e2e_train.jsonl"):
+    et.setdefault((str(row_of(r)), r["spark_executors"]), []).append(r)
+for r in load(E2, "e2e_read.jsonl"):
+    er.setdefault((str(r["row"]), r["spark_executors"]), []).append(r)
+paper_e = {  # W: Phase 2, P2 speedup, Stage 3b, S3b speedup, read, accuracy (row 5)
+    4: ("489.0 ± 11.2", "1.00", "687.7 ± 5.2", "1.00", "54.7 ± 4.7", "74.61 ± 0.14"),
+    8: ("302.2 ± 4.9", "1.62", "365.0 ± 1.4", "1.88", "26.9 ± 2.8", "74.61 ± 0.14"),
+    16: ("205.3 ± 1.4", "2.38", "204.7 ± 0.4", "3.36", "15.9 ± 1.6", "74.61 ± 0.14"),
+    32: ("169.0 ± 4.8", "2.89", "139.4 ± 2.5", "4.93", "7.4 ± 0.6", "74.61 ± 0.14")}
+p2 = lambda v: [ph(r, "phase2") for r in v if not r.get("stage3_only")]  # noqa: E731
+b5 = (st.mean(p2(et[("5", 4)])), st.mean(ph(r, "phase3b") for r in et[("5", 4)]))
+for wk, (pp2, ps2, ps3, pss, prd, pac) in paper_e.items():
+    v, rr = et[("5", wk)], er[("5", wk)]
+    assert len(p2(v)) == 3 and len(v) == 3 and len(rr) == 3
+    check(f"row 5 W={wk} Phase 2 on EMR (s)", pp2, ms(p2(v)))
+    check(f"row 5 W={wk} Phase 2 speedup", ps2, f"{b5[0] / st.mean(p2(v)):.2f}")
+    check(f"row 5 W={wk} Stage 3b (s)", ps3, ms([ph(r, "phase3b") for r in v]))
+    check(f"row 5 W={wk} Stage 3b speedup", pss, f"{b5[1] / st.mean(ph(r, 'phase3b') for r in v):.2f}")
+    check(f"row 5 W={wk} cold read of its units (s)", prd, ms([r["wall_s"] for r in rr]))
+    check(f"row 5 W={wk} accuracy (%)", pac, ms([r["stage3b_node_acc"] * 100 for r in v], 2))
+lr5 = {(r["node_rows"], r["edge_rows"]) for r in load(B, "read_units.jsonl") if r["dataset"] == "ogbn-products" and r["row"] == "5"}
+check("EMR's Phase 2 wrote the units of the local Table 4 row 5 (rows read)", True,
+      all({(r["node_rows"], r["edge_rows"]) for r in v} == lr5 for (row_, _), v in er.items() if row_ == "5"))
+st8 = {k: (st.mean(r["phase2_steps"][k] for r in et[("5", 4)] if r.get("phase2_steps")),
+           st.mean(r["phase2_steps"][k] for r in et[("5", 32)] if r.get("phase2_steps"))) for k in ("write_s", "build_s", "plan_s", "macro_s")}
+check("Phase 2 steps 1 -> 8 nodes: write, build, plan, macro-graph (s)", "257 -> 71, 107 -> 37, 87 -> 37, 38 -> 25",
+      ", ".join(f"{a:.0f} -> {b:.0f}" for a, b in st8.values()))
+for wk, (pp2, ps3, prd) in {4: ("344.8", "532.9 ± 4.1", "54.4 ± 2.6"), 32: ("124.5", "107.4 ± 2.4", "9.2 ± 0.2")}.items():
+    v = et[("4", wk)]
+    check(f"row 4 W={wk} Phase 2 (s, one run)", pp2, ",".join(f"{x:.1f}" for x in p2(v)))
+    check(f"row 4 W={wk} Stage 3b (s)", ps3, ms([ph(r, "phase3b") for r in v]))
+    check(f"row 4 W={wk} read (s)", prd, ms([r["wall_s"] for r in er[("4", wk)]]))
+check("row 4 Stage 3b speedup 1 -> 8 nodes, accuracy", "4.96, 67.76 ± 0.17",
+      f"{st.mean(ph(r, 'phase3b') for r in et[('4', 4)]) / st.mean(ph(r, 'phase3b') for r in et[('4', 32)]):.2f}, "
+      f"{ms([r['stage3b_node_acc'] * 100 for r in et[('4', 32)]], 2)}")
+check("Table 5 Phase 2 on EMR, ogbn-products-lp, W = 16 (s)", "180.6",
+      ",".join(f"{ph(r, 'phase2'):.1f}" for r in load(E2, "lp_phase2.jsonl") if r["spark_executors"] == 16))
+
+section("4.4 W = 1 to 16 workers on 4 nodes (earlier T_pi, Stage 3 only; not rerun)")
 ebt = {}
 for r in load(W, "expA_and_W_sweep", "expB_train.jsonl"):
-    r["t3"] = ph(r, "phase3b")
-    ebt[(str(row_of(r)), r["spark_executors"])] = r
-ebk = "t3"
-check("1 node vs 4 nodes at W=4, training slower by", "about 6%", f"about {(t1_ / ebt[('5', 4)][ebk] - 1) * 100:.0f}%")
-check("id mod n vs LakeGRL bytes at N=4 (GB)", "5.93 vs 2.24 (2.7x)",
-      f"{st.mean(r['bytes'] for r in nr[('4', 16)]) / 1e9:.2f} vs {st.mean(r['bytes'] for r in nr[('5', 16)]) / 1e9:.2f} "
-      f"({st.mean(r['bytes'] for r in nr[('4', 16)]) / st.mean(r['bytes'] for r in nr[('5', 16)]):.1f}x)")
-check("id mod n vs LakeGRL read at N=4 (s)", "18.1 vs 15.0",
-      f"{st.mean(r['wall_s'] for r in nr[('4', 16)]):.1f} vs {st.mean(r['wall_s'] for r in nr[('5', 16)]):.1f}")
+    ebt[(str(row_of(r)), r["spark_executors"])] = ph(r, "phase3b")
 ebr = {}
 for r in load(W, "expA_and_W_sweep", "expB_read.jsonl"):
     ebr.setdefault((r["row"], r["spark_executors"]), []).append(r["wall_s"])
 check("W = 1 -> 16 on 4 nodes, train (s)", "2,507.4 -> 212.6 (11.79x)",
-      f"{ebt[('5', 1)][ebk]:,.1f} -> {ebt[('5', 16)][ebk]:.1f} ({ebt[('5', 1)][ebk] / ebt[('5', 16)][ebk]:.2f}x)")
+      f"{ebt[('5', 1)]:,.1f} -> {ebt[('5', 16)]:.1f} ({ebt[('5', 1)] / ebt[('5', 16)]:.2f}x)")
 check("W = 1 -> 16 on 4 nodes, read (s)", "210.6 -> 15.9 (13.23x)",
       f"{st.mean(ebr[('5', 1)]):.1f} -> {st.mean(ebr[('5', 16)]):.1f} ({st.mean(ebr[('5', 1)]) / st.mean(ebr[('5', 16)]):.2f}x)")
 

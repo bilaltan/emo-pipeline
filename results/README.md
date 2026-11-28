@@ -70,14 +70,23 @@ ogbn-products they read every tenth work item (`bin_sample` = 10), and their tim
 
 ## 4_aws_emr: Section 4.4, Amazon EMR 7.5.0 with the tables on S3
 
-Earlier T_pi; to be rerun on EMR.
+`e2e/` is the end-to-end run on the ParallelLeiden partition: 1 x m5.xlarge primary + N x m5.2xlarge core nodes,
+N = 1, 2, 4, 8 by resizing one cluster, W = 4N workers (1 core, 4 GB). Phase 2 runs on EMR from the uploaded Phase 0
+tables and T_pi and writes the unit view to S3; Stage 3b trains on it (10 epochs, seeds 0-2); the run's units are
+read cold by W Spark readers (3 runs). The other folders are from the earlier partition (Phase 2 not on EMR).
 
 | File | Contents |
 |---|---|
-| `expA_and_W_sweep/expA_read.jsonl` | Cold reads on real S3 (Table 6) |
-| `expA_and_W_sweep/expB_read.jsonl`, `expB_train.jsonl` | W = 1 to 16 workers on 4 nodes (text: 11.79x training, 13.23x read) |
+| `e2e/e2e_train.jsonl` | Rows 5 (LakeGRL) and 4 (id mod n) at every N: Phase 2 (`phase_seconds` `phase2`, `phase2_steps`; row 5 seeds 0-2, row 4 seed 0) and Stage 3b (`phase3b`, `stage3b_node_acc`; seeds 0-2), `spark_executors` = W |
+| `e2e/e2e_read.jsonl` | The units each N's Phase 2 wrote, read cold from S3 by W readers, 3 runs |
+| `e2e/expA_read.jsonl` | Table 6 on the new partition (N = 4, 16 readers, 3 cold runs): Table 3's rows 8b, 7, 2, 3, 1 and 5 (Liquid: 3 readers, every tenth work item) |
+| `e2e/lp_phase2.jsonl` | Table 5's Phase 2 on EMR (ogbn-products-lp, N = 4) |
+| `e2e/counts_local_nk.jsonl`, `upload_check.jsonl`, `logs/smoke-nk.log` | The 22 uploaded inputs: same files and sizes on S3 as locally, and Spark on EMR counts the same rows |
+| `e2e/logs/`, `e2e/SUMMARY.md` | Step logs, and the tables as first summarized |
+| `expA_and_W_sweep/expA_read.jsonl` | Earlier partition: cold reads on real S3 (superseded by `e2e/expA_read.jsonl`) |
+| `expA_and_W_sweep/expB_read.jsonl`, `expB_train.jsonl` | Earlier partition: W = 1 to 16 workers on 4 nodes (text: 11.79x training, 13.23x read) |
 | `expA_and_W_sweep/counts_local.jsonl`, `logs/smoke.log` | Spark on EMR counts the same rows as locally for all 27 tables |
-| `node_scaling/nodes_read.jsonl`, `nodes_train.jsonl` | 1, 2, 4 and 8 core nodes x 4 workers (Table 7; N = 8 on a second cluster): cold reads (3 runs) and Stage 3, 10 epochs, seeds 0-2 |
+| `node_scaling/nodes_read.jsonl`, `nodes_train.jsonl` | Earlier partition (superseded by `e2e/`): 1, 2, 4 and 8 core nodes x 4 workers (Table 7; N = 8 on a second cluster): cold reads (3 runs) and Stage 3, 10 epochs, seeds 0-2 |
 | `*/logs/`, `*/SUMMARY.md` | Step logs, and the tables as first summarized |
 
 ## layout_checks: Table 3 rows 3b-5b

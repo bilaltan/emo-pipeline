@@ -1,0 +1,76 @@
+== 2026-11-27T21:26:59Z smoke-nk (code aa9fc57)
+Total Nodes:1
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-35-25.ec2.internal:8041	        RUNNING	ip-172-31-35-25.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3046 MB, VMem:3046 MB, VCores:0.0
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/27 21:27:06 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+                                                                                
+26/11/27 21:27:30 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 1:>                                                          (0 + 1) / 1]
+
+[Stage 3:>                                                         (0 + 8) / 50]
+
+[Stage 3:=========>                                                (8 + 8) / 50]
+
+[Stage 3:==================>                                      (16 + 8) / 50]
+
+[Stage 3:=============================>                           (26 + 9) / 50]
+
+[Stage 3:=============================================>           (40 + 8) / 50]
+
+[Stage 3:=======================================================> (49 + 1) / 50]
+
+                                                                                
+{"table": "tableA/nk_c10000/ogbn-products/join/p2_map", "rows": 4802807, "expected": 4802807, "ok": true}
+
+[Stage 10:=================================>                      (30 + 8) / 50]
+
+                                                                                
+{"table": "tableA/nk_c10000/ogbn-products/join/p2_edges", "rows": 113268306, "expected": 113268306, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/mv/p2_nodes", "rows": 4802807, "expected": 4802807, "ok": true}
+
+[Stage 24:=============================================>          (41 + 8) / 50]
+
+                                                                                
+{"table": "tableA/nk_c10000/ogbn-products/mv/p2_edges", "rows": 113268306, "expected": 113268306, "ok": true}
+
+[Stage 31:=================>                                      (16 + 8) / 50]
+
+[Stage 31:==========================>                             (24 + 8) / 50]
+
+[Stage 31:====================================>                   (33 + 8) / 50]
+
+[Stage 31:============================================>           (40 + 8) / 50]
+
+                                                                                
+{"table": "tableA/nk_c10000/ogbn-products/hive/p2_nodes", "rows": 4802807, "expected": 4802807, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/hive/p2_edges", "rows": 113268306, "expected": 113268306, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/liquid/p2_nodes", "rows": 4802807, "expected": 4802807, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/liquid/p2_edges", "rows": 113268306, "expected": 113268306, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/merged_rg/p2_nodes", "rows": 4802807, "expected": 4802807, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/merged_rg/p2_edges", "rows": 113268306, "expected": 113268306, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/merged_blk/p2_nodes", "rows": 4802807, "expected": 4802807, "ok": true}
+{"table": "tableA/nk_c10000/ogbn-products/merged_blk/p2_edges", "rows": 113268306, "expected": 113268306, "ok": true}
+{"table": "store_nk/ogbn-products/nodes", "rows": 2449029, "expected": 2449029, "ok": true}
+{"table": "store_nk/ogbn-products/edges", "rows": 123718024, "expected": 123718024, "ok": true}
+{"table": "store_nk/ogbn-products/masks", "rows": 2449029, "expected": 2449029, "ok": true}
+{"table": "store_nk/ogbn-products/communities/nk_leiden_c10000", "rows": 2449029, "expected": 2449029, "ok": true}
+{"table": "store_nk/ogbn-products/communities/nk_leiden", "rows": 2449029, "expected": 2449029, "ok": true}
+{"table": "store_nk/ogbn-products-lp/nodes", "rows": 2449029, "expected": 2449029, "ok": true}
+{"table": "store_nk/ogbn-products-lp/edges", "rows": 123518024, "expected": 123518024, "ok": true}
+{"table": "store_nk/ogbn-products-lp/masks", "rows": 2449029, "expected": 2449029, "ok": true}
+{"table": "store_nk/ogbn-products-lp/link_split", "rows": 100000, "expected": 100000, "ok": true}
+{"table": "store_nk/ogbn-products-lp/communities/nk_leiden_c10000", "rows": 2449029, "expected": 2449029, "ok": true}
+== 22 tables, 0 with problems
+== 2026-11-27T21:28:14Z smoke-nk done

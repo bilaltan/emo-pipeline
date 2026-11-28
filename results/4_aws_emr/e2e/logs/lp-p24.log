@@ -1,0 +1,45 @@
+== 2026-11-28T02:43:38Z lp-p2 (code aa9fc57)
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 02:43:44 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-products-lp / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (2,449,029 nodes, 123,518,024 edges)  [0.0s]
+
+============================================================
+  PHASE 1 — Community Detection: ogbn-products-lp
+============================================================
+  Graph loaded: 2,449,029 nodes | 123,518,024 edges  [14.9s]
+
+  ── [NK_LEIDEN] (Loaded from S3 Checkpoint) ──
+    ✓ Loaded 53,717 communities, skipping detection.
+
+============================================================
+  PHASE 2 — Partitioning: ogbn-products-lp
+============================================================
+
+  ── [NK_LEIDEN]  tag=local_ogbn-products-lp_nk_leiden_c10000 ──
+  Valid(≥100)=622
+  Halo capped at min(members, 10,000 - members): 580 units above it
+  Edges kept: 113,252,552 (91.7%)
+  Row group (√ rule): 0.5 MB from ~2,433 MB over 1,622 units
+  ✓ [nk_leiden] Phase 2 done in 180.6s (materialized partition table, range layout)
+    steps: build_s 50.9, plan_s 43.4, write_s 86.2
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      53717
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        —
+  Stage 3b link AUC        —
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         241.7s
+
+  appended to results/aws/e2e/lp_phase2.jsonl
+== 2026-11-28T02:48:02Z lp-p2 done
