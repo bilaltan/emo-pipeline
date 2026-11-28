@@ -9,7 +9,7 @@ Phase 1 is NetworKit's ParallelLeiden. It is multi-threaded and not reproducible
 graph reuses one T_pi: the one of the 3-dataset check in `3_halo_and_preproc/phase1_parallel_leiden/`. The
 link-prediction graphs and each C_max of the sweep have their own T_pi, computed once. A few records that only
 back text, not tables, are from the first, single-threaded leidenalg partition and were not rerun:
-`2_tableB_grl/one_worker/` and `community_id/`, `3_halo_and_preproc/phase12_timing_*`, and `4_aws_emr/`. `verify_numbers.py` marks their checks "earlier T_pi".
+`3_halo_and_preproc/phase12_timing_*` and the older folders of `4_aws_emr/`. `verify_numbers.py` marks their checks "earlier T_pi".
 Every number is the mean ± sample standard deviation (n - 1) over seeds 0-2 or over 3 cold runs, and every record
 states its Spark executors x cores (`spark_executors`, `spark_executor_cores`) or its reader count (`procs`).
 
@@ -53,9 +53,9 @@ ogbn-products they read every tenth work item (`bin_sample` = 10), and their tim
 | `read_units.jsonl` | Cold read of the units of rows 3-5 (S3 cost model) |
 | `read_full.jsonl` | Cold read of rows 1-2 (raw vertex, edge and split tables) and the "+ global" part of rows 4-5 (stored macro-graph, community map, unit plan) |
 | `peak.jsonl` | Peak GPU memory by nvidia-smi, 8 workers sharing the GPU |
-| `one_worker/` | Earlier T_pi: rows 3-5, seed 0, one worker: ogbn-products row 5 peaks at 1.6 GB |
+| `one_worker/` | Rows 3-5, seed 0, one worker: ogbn-products row 5 peaks at 1.7 GB |
 | `full_sage_500_epochs.jsonl` | Full-graph GraphSAGE for 500 epochs (footnote) |
-| `community_id/` | Earlier T_pi: full-graph GraphSAGE + a learned 16-dim embedding of the Phase 1 community, 3 seeds x 3 datasets, and its GPU peak |
+| `community_id/` | Full-graph GraphSAGE + a learned 16-dim embedding of the Phase 1 community, 3 seeds x 3 datasets, and its GPU peak |
 
 ## 3_halo_and_preproc: Section 4.3, one view for two tasks and the one-time cost
 

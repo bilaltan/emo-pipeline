@@ -313,12 +313,12 @@ check("units + global read of row 5 (s)", "8.9", f"{st.mean(ru[(ds, '5')]) + st.
 check("Cluster-GCN train + METIS (s)", "1,453 + 266", f"{st.mean(r['train_seconds'] for r in bt['cluster_gcn']):,.0f} + {bt['cluster_gcn'][0]['partition_seconds']:.0f}")
 check("row 5 workers at once", "8", f"{pipe[-1]['spark_executors'] * pipe[-1]['spark_executor_cores']}")
 
-section("4.2 one worker, earlier T_pi (not rerun)")
+section("4.2 one worker")
 one = {r["label"]: r["peak_gpu_mb"] for r in load(B, "one_worker", "peak.jsonl")}
-check("row 5 one worker peak GPU (GB)", "1.6", f"{one[f'{ds} row5 seed0'] / 1000:.1f}")
+check("row 5 one worker peak GPU (GB)", "1.7", f"{one[f'{ds} row5 seed0'] / 1000:.1f}")
 check("GPU memory: full vs 1 worker", "13x", f"{gpu[1] / one[f'{ds} row5 seed0']:.0f}x")
 
-section("4.2 500-epoch full-graph GraphSAGE and community IDs (community IDs: earlier T_pi, not rerun)")
+section("4.2 500-epoch full-graph GraphSAGE and community IDs")
 b5 = {}
 for r in load(B, "full_sage_500_epochs.jsonl"):
     assert r["train"]["epochs"] == 500
@@ -331,11 +331,11 @@ ci = {}
 for r in load(B, "community_id", "baselines.jsonl"):
     assert r["comm_dim"] == 16 and r["min_size"] == 100 and r["train"]["epochs"] == 100
     ci.setdefault(r["dataset"], []).append(r["test_acc"] * 100)
-for ds_, p in zip(DS, ("68.18 ± 0.17", "95.36 ± 0.02", "75.58 ± 0.16")):
+for ds_, p in zip(DS, ("67.68 ± 0.26", "95.33 ± 0.03", "75.95 ± 0.37")):
     check(f"full-graph + community ID {ds_}", p, ms(ci[ds_], 2))
 cp = {r["label"]: r["peak_gpu_mb"] for r in load(B, "community_id", "peak.jsonl")}
 check("full-graph + community ID products peak GPU (GB)", "20.7", f"{cp['ogbn-products commid'] / 1000:.1f}")
-check("community ID - row 5 on Reddit", "0.7", f"{st.mean(ci['reddit']) - mean('reddit', 5):.1f}")
+check("community ID - row 5 on Reddit", "0.6", f"{st.mean(ci['reddit']) - mean('reddit', 5):.1f}")
 
 # ---------------------------------------------------------------- 4.3 halo and one-time cost
 section("4.3 Table 5 halo sub-table (M0 = full graph, scored on the cross links of the same units)")
