@@ -41,7 +41,7 @@ LAYOUTS = ("join", "mv", "hive", "zorder", "liquid", "merged", "merged_rg", "mer
 
 def drop_caches():
     """Empty the OS page cache, so every run reads from disk (cold). Needs root: sudo -n, else WSL's own wsl.exe."""
-    cmd = "sync; echo 3 > /proc/sys/vm/drop_caches"
+    cmd = "sync -f /; echo 3 > /proc/sys/vm/drop_caches"   # data fs only: a global sync also waits on other (FUSE) mounts and can hang
     for argv in (["sudo", "-n", "sh", "-c", cmd],
                  ["wsl.exe", "-d", os.environ.get("WSL_DISTRO_NAME", "Ubuntu-24.04"), "-u", "root", "-e", "sh", "-c", cmd]):
         try:

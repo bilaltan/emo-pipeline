@@ -37,11 +37,12 @@ def main():
                     help="read with N Spark tasks (one reader each) instead of --procs local processes")
     ap.add_argument("--spark-master", default="yarn", help="with --spark: yarn (EMR) or local[N] (tests)")
     args = ap.parse_args()
-    from pipeline.utils.store_io import parse_emu, to_path
+    from pipeline.utils.store_io import is_s3, parse_emu, to_path
     emu = parse_emu(args.emu)
     w = json.load(open(args.work))
-    lay = {"nodes": spec(remap(to_path(w["p2_nodes"]), args.map), emu),
-           "edges": spec(remap(to_path(w["p2_edges"]), args.map), emu),
+    url = lambda u: u.rstrip("/") if is_s3(u) else to_path(u)  # noqa: E731  an EMR Phase 2's work file holds s3:// URLs
+    lay = {"nodes": spec(remap(url(w["p2_nodes"]), args.map), emu),
+           "edges": spec(remap(url(w["p2_edges"]), args.map), emu),
            "comm_to_part": {int(k): v for k, v in w["comm_to_part"].items()} or None}
     lay["layout"] = {None: "range", "community_id": "hive", "storage_part": "hive_merged"}[lay["nodes"]["part_col"]]
     bins = [[tuple(r) for r in b] for b in w["bins"]]

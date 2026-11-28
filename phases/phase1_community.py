@@ -88,7 +88,57 @@ def _split_leaves(c, p, max_core, resolution, seed):
     return leaves, calls, r_max
 
 
-def split_units(G, membership, max_core, resolution=1.0, seed=0, processes=1):
+def _local_groups(part, eu, ev):
+    """Split a vertex set's internal edges (local ids eu, ev) by part: for each part k, its edges in part-local ids
+    (vertices keep their order within a part)."""
+    import numpy as np
+    k = int(part.max()) + 1
+    order = np.argsort(part, kind="stable")
+    starts = np.r_[0, np.cumsum(np.bincount(part, minlength=k))]
+    loc = np.empty(len(part), dtype=np.int64)
+    loc[order] = np.arange(len(part)) - starts[part[order]]
+    same = part[eu] == part[ev]
+    ce, a, b = part[eu[same]], loc[eu[same]], loc[ev[same]]
+    o = np.argsort(ce, kind="stable")
+    cut = np.searchsorted(ce[o], np.arange(k + 1))
+    return [(a[o[cut[i]:cut[i + 1]]], b[o[cut[i]:cut[i + 1]]]) for i in range(k)]
+
+
+def _nk_split_leaves(c, p, eu, ev, max_core, resolution):
+    """_split_leaves with NetworKit ParallelLeiden on the community's own edge list (eu, ev:
+    local ids into p), so no igraph graph is needed; parts are relabelled largest first, as leidenalg orders them."""
+    import networkit as nk
+    import numpy as np
+    leaves, stack, calls, r_max = [], [(p, eu, ev)], 0, float(resolution)
+    while stack:
+        p, eu, ev = stack.pop()
+        if len(p) <= max_core:
+            leaves.append(p)
+            continue
+        g = nk.Graph(len(p), weighted=False, directed=False)
+        g.addEdges((eu.astype(np.uint64), ev.astype(np.uint64)))
+        r = float(resolution)
+        for _ in range(40):
+            pl = nk.community.ParallelLeiden(g, iterations=3, randomize=True, gamma=r)
+            pl.run()
+            part = np.unique(np.asarray(pl.getPartition().getVector()), return_inverse=True)[1]
+            calls += 1
+            if part.max() > 0:
+                break
+            r *= 2
+        else:
+            raise RuntimeError(f"ParallelLeiden kept {len(p)} vertices of community {c} together up to resolution {r}")
+        r_max = max(r_max, r)
+        size = np.bincount(part)
+        rank = np.empty(len(size), dtype=np.int64)
+        rank[np.argsort(-size, kind="stable")] = np.arange(len(size))
+        part = rank[part]
+        groups = _local_groups(part, eu, ev)
+        stack += [(p[part == k], *groups[k]) for k in range(part.max(), -1, -1)]
+    return leaves, calls, r_max
+
+
+def split_units(G, membership, max_core, resolution=1.0, seed=0, processes=1, edges=None):
     """Recursive Leiden, Phase 1's unit rule: no unit may hold more than max_core core members.
     Phase 1 passes max_core = C_max / 2 and Phase 2 caps each unit's halo at its core size (halo_cap), so a unit
     stores <= C_max rows. A cap on members + uncapped halo instead gave Reddit (mean degree ~490) 4,035 units of
@@ -118,7 +168,11 @@ def split_units(G, membership, max_core, resolution=1.0, seed=0, processes=1):
                    key=lambda t: -len(t[1]))   # largest first, so the longest recursion does not start last
     _SPLIT_G = G
     try:
-        if min(int(processes), len(tasks)) > 1:
+        if edges is not None:
+            # NetworKit: one community at a time, each ParallelLeiden call on all threads (OpenMP and fork don't mix)
+            groups = _local_groups(memb, *edges)   # local ids follow order[starts[c]:...], i.e. each task's p
+            out = {t[0]: _nk_split_leaves(t[0], t[1], *groups[t[0]], max_core, resolution) for t in tasks}
+        elif min(int(processes), len(tasks)) > 1:
             import multiprocessing as mp
             with mp.get_context("fork").Pool(min(int(processes), len(tasks))) as pool:
                 out = dict(zip((t[0] for t in tasks), pool.starmap(_split_leaves, tasks, chunksize=1)))
@@ -273,7 +327,7 @@ def run_phase1(spark, sc, datasets, algorithms, lpa_max_iter, resolution,
                 communities_df = curr.select('id', 'community_id').cache()
 
             # ── Louvain / Leiden / igraph_lpa ─────────────────────────────────────────────
-            elif alg in ('louvain', 'leiden', 'igraph_lpa'):
+            elif alg in ('louvain', 'leiden', 'nk_leiden', 'igraph_lpa'):
                 import igraph as ig, numpy as np
                 from pyspark.sql.types import StructType, StructField, LongType as _LT
                 print(f"  Collecting edges to driver ...")
@@ -287,11 +341,13 @@ def run_phase1(spark, sc, datasets, algorithms, lpa_max_iter, resolution,
                 u_mapped = np.searchsorted(all_nids, edges_pd['u'].values)
                 v_mapped = np.searchsorted(all_nids, edges_pd['v'].values)
                 p1_times['collect_s'] = time.time() - t_s
-                el = zip(u_mapped, v_mapped)
-                print(f"  Building igraph ({len(all_nids):,} nodes) ...")
-                t_s = time.time()
-                G = ig.Graph(n=len(all_nids), edges=el, directed=False)
-                p1_times['igraph_s'] = time.time() - t_s
+                G = None   # nk_leiden splits on the edge arrays; only --refine-members still needs igraph there
+                if alg != 'nk_leiden' or kwargs.get('refine_members'):
+                    el = zip(u_mapped, v_mapped)
+                    print(f"  Building igraph ({len(all_nids):,} nodes) ...")
+                    t_s = time.time()
+                    G = ig.Graph(n=len(all_nids), edges=el, directed=False)
+                    p1_times['igraph_s'] = time.time() - t_s
                 t_s = time.time()
                 print(f"  Running {alg} (resolution={resolution}) ...")
                 # community_multilevel and community_label_propagation are randomized.
@@ -300,16 +356,30 @@ def run_phase1(spark, sc, datasets, algorithms, lpa_max_iter, resolution,
                 # being measured. Leiden already took a seed; these did not.
                 import random as _random
                 ig.set_random_number_generator(_random.Random(int(random_seed)))
-                if alg == 'louvain':
-                    partition = G.community_multilevel(resolution=resolution)
-                elif alg == 'leiden':
-                    import leidenalg
-                    partition = leidenalg.find_partition(
-                        G, leidenalg.RBConfigurationVertexPartition,
-                        resolution_parameter=resolution, seed=random_seed)
-                elif alg == 'igraph_lpa':
-                    partition = G.community_label_propagation()
-                membership = np.asarray(partition.membership, dtype=np.int64)
+                if alg == 'nk_leiden':
+                    # NetworKit ParallelLeiden: leidenalg runs on one core (papers100M: 42.9 h).
+                    # Multi-threaded, so not bit-reproducible across runs even with the seed.
+                    import networkit as nk
+                    nk.setNumberOfThreads(int(sc.defaultParallelism))
+                    nk.engineering.setSeed(int(random_seed), True)
+                    g_nk = nk.Graph(len(all_nids), weighted=False, directed=False)
+                    g_nk.addEdges((u_mapped.astype(np.uint64), v_mapped.astype(np.uint64)))
+                    pl = nk.community.ParallelLeiden(g_nk, iterations=3, randomize=True, gamma=resolution)
+                    pl.run()
+                    membership = np.unique(np.asarray(pl.getPartition().getVector()),
+                                           return_inverse=True)[1].astype(np.int64)
+                    del g_nk, pl
+                else:
+                    if alg == 'louvain':
+                        partition = G.community_multilevel(resolution=resolution)
+                    elif alg == 'leiden':
+                        import leidenalg
+                        partition = leidenalg.find_partition(
+                            G, leidenalg.RBConfigurationVertexPartition,
+                            resolution_parameter=resolution, seed=random_seed)
+                    elif alg == 'igraph_lpa':
+                        partition = G.community_label_propagation()
+                    membership = np.asarray(partition.membership, dtype=np.int64)
                 p1_times['leiden_s'] = time.time() - t_s
                 refine = int(kwargs.get('refine_members') or 0)
                 if refine:
@@ -321,7 +391,8 @@ def run_phase1(spark, sc, datasets, algorithms, lpa_max_iter, resolution,
                 if c_max:
                     t_ref = time.time()
                     membership, split_stats = split_units(G, membership, c_max // 2, resolution, int(random_seed),
-                                                         processes=sc.defaultParallelism)
+                                                         processes=sc.defaultParallelism,
+                                                         edges=(u_mapped, v_mapped) if alg == 'nk_leiden' else None)
                     p1_times['split_s'] = time.time() - t_ref
                     print(f"  Recursive Leiden, <= {c_max // 2:,} core members per unit (C_max {c_max:,} rows with the "
                           f"halo capped at the core in Phase 2): {split_stats['split']:,} communities split, "
@@ -432,7 +503,7 @@ def run_phase1(spark, sc, datasets, algorithms, lpa_max_iter, resolution,
                 communities_df = spark.sparkContext.parallelize(comm_rows).toDF(cschema).cache()
             else:
                 raise ValueError(f"Unknown algorithm '{alg}'. "
-                                 "Use 'lpa', 'louvain', 'leiden', 'igraph_lpa', or 'metis'.")
+                                 "Use 'lpa', 'louvain', 'leiden', 'nk_leiden', 'igraph_lpa', or 'metis'.")
 
             # ── Absorb minor communities ──────────────────────────────────────
             # LPA leaves a long tail of small labels. Phase 2 then drops them or
@@ -481,7 +552,9 @@ def run_phase1(spark, sc, datasets, algorithms, lpa_max_iter, resolution,
                 major.unpersist()
 
             t_s = time.time()
-            communities_df.write.format('delta').mode('overwrite')\
+            # one file per core: createDataFrame(pandas) makes one partition per Arrow batch (500 rows), which gave
+            # papers100M's T_pi 222,120 files (a cluster file system that allows 10,000 per directory); the rows are the same
+            communities_df.coalesce(sc.defaultParallelism).write.format('delta').mode('overwrite')\
                           .save(p_alg['communities'])
 
             p1_times['write_s'] = time.time() - t_s
@@ -495,7 +568,7 @@ def run_phase1(spark, sc, datasets, algorithms, lpa_max_iter, resolution,
 
             timing[('phase1', dataset, alg)] = runtime
             results[key] = {'n_comms': n_comms, 'runtime_s': runtime, 'nmi': nmi, 'times': p1_times}
-            if alg in ('louvain', 'leiden', 'igraph_lpa') and int(kwargs.get('c_max') or 0):
+            if alg in ('louvain', 'leiden', 'nk_leiden', 'igraph_lpa') and int(kwargs.get('c_max') or 0):
                 results[key]['split_units'] = split_stats
             print(f"  ✓ [{alg}] {n_comms:,} communities | NMI={nmi:.4f} | {runtime:.1f}s")
             print("    steps: " + ", ".join(f"{k} {v:.1f}" for k, v in p1_times.items()))

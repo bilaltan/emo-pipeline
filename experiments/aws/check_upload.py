@@ -28,6 +28,13 @@ TABLES = ([f"{A}/join/p2_map", f"{A}/join/p2_edges"]
           + [f"{S}/{t}" for t in ("nodes", "edges", "masks")]
           + [f"{S}/{t}/{g}" for t in ("p2_nodes", "p2_edges", "p2_macro_nodes", "p2_macro_edges", "communities",
                                       "p2_unit_plan") for g in ("leiden_c10000", "leiden")])
+# End-to-end run: the ParallelLeiden inputs only; Phase 2 runs on EMR and writes the rest.
+# Paths mirror ~/lakegrl under the root (s3://.../LakeGRL/nk), so the tables' own /home paths map with one --map.
+NA, NS, NL = "tableA/nk_c10000/ogbn-products", "store_nk/ogbn-products", "store_nk/ogbn-products-lp"
+TABLES_NK = ([f"{NA}/join/p2_map", f"{NA}/join/p2_edges"]
+             + [f"{NA}/{lay}/{t}" for lay in ("mv", "hive", "liquid", "merged_rg", "merged_blk") for t in ("p2_nodes", "p2_edges")]
+             + [f"{NS}/{t}" for t in ("nodes", "edges", "masks", "communities/nk_leiden_c10000", "communities/nk_leiden")]
+             + [f"{NL}/{t}" for t in ("nodes", "edges", "masks", "link_split", "communities/nk_leiden_c10000")])
 
 
 def listing(root):
@@ -83,7 +90,10 @@ def main():
     ap.add_argument("--local", help="local root to compare the upload against")
     ap.add_argument("--spark", metavar="MASTER", help="count rows with Spark's Delta reader (yarn, local[N])")
     ap.add_argument("--expect", help="with --spark: the local reference counts (JSON lines)")
+    ap.add_argument("--set", default="v2", choices=["v2", "nk"], help="nk: the end-to-end run's inputs (TABLES_NK)")
     args = ap.parse_args()
+    if args.set == "nk":
+        TABLES[:] = TABLES_NK
     bad = compare(args.root, os.path.expanduser(args.local)) if args.local else 0
     if args.spark:
         bad += counts(args.root, args.spark, args.expect)

@@ -118,7 +118,9 @@ def _write_delta(spark, name, x, y, src, dst, seed=42, split=None, link_split=No
     # 67KB per vertex instead of 34KB. Built from one flat buffer: a Python list of
     # 2.4M row arrays (ogbn-products) costs several GB before Arrow sees it.
     x32 = np.ascontiguousarray(x, dtype=np.float32)
-    feats = pa.FixedSizeListArray.from_arrays(pa.array(x32.reshape(-1)), x32.shape[1]).cast(pa.list_(pa.float32()))
+    # large_list: list_'s int32 offsets wrap past 2^31 values (papers100M: 14.2B) and the write segfaults;
+    # the Parquet column is the same either way.
+    feats = pa.FixedSizeListArray.from_arrays(pa.array(x32.reshape(-1)), x32.shape[1]).cast(pa.large_list(pa.float32()))
     pq.write_table(pa.table({
         "id": pa.array(np.arange(n, dtype=np.int64)),
         "label": pa.array(y.astype(np.int64)),
@@ -185,7 +187,7 @@ def ingest_reddit(spark, name="reddit"):
 def ingest_ogb_raw(spark, name, ogb_name):
     """OGB node datasets from DATA_ROOT/raw/ogb with the library-agnostic loader and official split.
 
-    ogbn-products, ogbn-arxiv and ogbn-mag are stored in OGB's generic format (processed/data_processed), so no PyG or DGL
+    ogbn-products, ogbn-arxiv, ogbn-mag and ogbn-papers100M are stored in OGB's generic format (processed/data_processed), so no PyG or DGL
     conversion is needed. Edges become unique undirected pairs (arxiv's citations are directed).
     """
     from utils.common import _patch_torch_load
@@ -277,7 +279,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="DeezerEurope",
                     choices=["DeezerEurope", "WikiCS", "Coauthor-CS",
-                             "Coauthor-Physics", "ogbn-arxiv", "reddit", "ogbn-products", "ogbn-mag"])
+                             "Coauthor-Physics", "ogbn-arxiv", "reddit", "ogbn-products", "ogbn-mag",
+                             "ogbn-papers100M"])
     # Link prediction: hold out N val and N test undirected edges before Phase 0; tables are stored
     # as <dataset>-lp so they never mix with the full graph's tables.
     ap.add_argument("--link-split", type=int, default=0, metavar="N")
@@ -298,7 +301,7 @@ def main():
     ap.add_argument("--merge-minor", action="store_true",
                     help="Phase 1 moves small-community vertices into a major neighbour community (not in CaaN)")
     ap.add_argument("--reuse-phase1", action="store_true", help="keep an existing communities table")
-    ap.add_argument("--alg", default="louvain", choices=["lpa", "louvain", "leiden"])
+    ap.add_argument("--alg", default="louvain", choices=["lpa", "louvain", "leiden", "nk_leiden"])
     ap.add_argument("--seed", type=int, default=0, help="training seed for Phases 3, 3b and 4")
     # Per-unit link AUC is split inside each unit and is not comparable with the baseline; links are
     # scored on the held-out split by experiments/trackA/harness.py.
@@ -307,7 +310,7 @@ def main():
     ap.add_argument("--stage3a", action="store_true", help="also run Stage 3a (units without context)")
     ap.add_argument("--stage3a-halo", action="store_true", help="run Stage 3a with messages from the 1-hop halo")
     ap.add_argument("--model", default="sage",
-                    choices=["sage", "gatv2", "gat", "transformer", "arma", "asap"])
+                    choices=["sage", "gcn", "gatv2", "gat", "transformer", "arma", "asap"])
     ap.add_argument("--min-size", type=int, default=100)
     ap.add_argument("--c-max", "--max-nodes", dest="max_nodes", type=int, default=C_MAX,
                     help="Maximum Unit Capacity: rows per unit, members + 1-hop halo")
@@ -441,7 +444,7 @@ def main():
         n_nodes, n_edges, n_classes, feat_dim = ingest_deezer(spark, store=DS)
     elif args.dataset == "reddit":
         n_nodes, n_edges, n_classes, feat_dim = ingest_reddit(spark, DS)
-    elif args.dataset in ("ogbn-products", "ogbn-arxiv", "ogbn-mag"):
+    elif args.dataset in ("ogbn-products", "ogbn-arxiv", "ogbn-mag", "ogbn-papers100M"):
         n_nodes, n_edges, n_classes, feat_dim = ingest_ogb_raw(spark, DS, args.dataset)
     elif args.dataset.startswith("ogbn-"):
         n_nodes, n_edges, n_classes, feat_dim = ingest_ogb(spark, args.dataset, store=DS)

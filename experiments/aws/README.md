@@ -30,3 +30,25 @@ Local checks: Spark readers read the same rows as Table A (arxiv checksum 6f0bd4
 the same GETs and bytes as the process pool at the same reader count; products row 8b through the emulator: 16 Spark
 readers 9.7-10.0 s vs 16 processes 9.2-9.3 s. `--stage3-only` trains Stage 3b on the stored arxiv tables (54.4 % at
 10 epochs; Phase 1-2 skipped).
+
+## End-to-end run on the ParallelLeiden partition (results/aws/e2e)
+
+The same cluster types, N = 1, 2, 4, 8 core nodes by resizing one cluster, W = 4N workers. This time Phase 2 runs on
+EMR: only the Phase 0 tables, the ParallelLeiden T_pi and Table 3's layouts are uploaded (~15 GB, under
+`$P/nk`, a mirror of the local table root).
+
+| Step | Where | Command |
+|---|---|---|
+| 1. Local reference counts | WSL | `bash scripts/wsl_run.sh python experiments/aws/check_upload.py --set nk --root ~/lakegrl --spark 'local[8]' > results/aws/e2e/counts_local_nk.jsonl` |
+| 2. Upload the inputs | WSL | `bash experiments/aws/upload.sh tables-nk` |
+| 3. Check the upload | WSL | `bash scripts/wsl_run.sh python experiments/aws/check_upload.py --set nk --root s3://us-east-1-s3-gnn/LakeGRL/nk --local ~/lakegrl` |
+| 4. Upload the code, create the cluster (1 core node) | WSL | as steps 4-5 above |
+| 5. Smoke test | primary | `bash experiments/aws/run.sh smoke-nk` (EMR's row counts of the 22 inputs = step 1) |
+| 6. Phase 2 + Stage 3b | primary | `bash experiments/aws/run.sh e2e N` for N = 1, then resize to 2, 4, 8 (`scripts/emr_cluster.sh resize`) |
+| 7. Table 6 and Table 5's Phase 2 | primary, N = 4 | `bash experiments/aws/run.sh expA-nk`, `bash experiments/aws/run.sh lp-p2 4` |
+| 8. Terminate, tables | WSL | `scripts/emr_cluster.sh terminate <id>`; copy `s3://.../results/aws/e2e` back; `python experiments/aws/summary_e2e.py` |
+
+`e2e N`: row 5 (LakeGRL) runs Phase 2 + Stage 3b for seeds 0-2 (three Phase 2 times), row 4 (id mod n) Phase 2 once
+and Stage 3b for seeds 0-2; after each row's seed 0 its units are read cold by W Spark readers, 3 runs. Stage 3b
+trains 10 epochs on the view this N's Phase 2 wrote.
+
