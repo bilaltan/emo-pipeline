@@ -1,0 +1,12 @@
+== 2026-11-29T00:32:38Z p100m-read (code 145046e)
+== results/aws/p100m/work/ogbn-papers100M_row5.json: 1,000 bins, 26,954 work items, 16 readers (Spark tasks), GET = count
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/29 00:32:46 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+26/11/29 00:41:53 WARN Dispatcher: Message RemoteProcessDisconnected(172.31.32.56:33422) dropped. Could not find BlockManagerMasterHeartbeat.
+  run 0:    523.8 s   107,848 GETs   124.96 GB | 221,719,146 node rows, 2,123,730,073 edges | 342f9ee3
+26/11/29 00:41:54 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 1:    510.9 s   107,848 GETs   124.96 GB | 221,719,146 node rows, 2,123,730,073 edges | 342f9ee3
+26/11/29 00:50:47 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 2:    505.1 s   107,848 GETs   124.96 GB | 221,719,146 node rows, 2,123,730,073 edges | 342f9ee3
+== 2026-11-29T00:59:34Z p100m-read done

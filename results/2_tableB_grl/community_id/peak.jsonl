@@ -1,3 +1,0 @@
-{"time": "2026-11-27 22:11:03", "label": "ogbn-products commid", "rc": 0, "wall_s": 579, "gpu_idle_mb": 266, "peak_gpu_mb": 20681, "peak_host_mb": 11152, "peak_host_jvm_mb": 0, "peak_host_py_mb": 11152, "peak_host_py_pss_mb": 11152, "gpu_full": 0}
-{"time": "2026-11-27 22:11:32", "label": "ogbn-arxiv commid", "rc": 0, "wall_s": 29, "gpu_idle_mb": 266, "peak_gpu_mb": 1231, "peak_host_mb": 1549, "peak_host_jvm_mb": 0, "peak_host_py_mb": 1549, "peak_host_py_pss_mb": 1547, "gpu_full": 0}
-{"time": "2026-11-27 22:19:53", "label": "reddit commid", "rc": 0, "wall_s": 501, "gpu_idle_mb": 266, "peak_gpu_mb": 10317, "peak_host_mb": 10283, "peak_host_jvm_mb": 0, "peak_host_py_mb": 10283, "peak_host_py_pss_mb": 10286, "gpu_full": 0}

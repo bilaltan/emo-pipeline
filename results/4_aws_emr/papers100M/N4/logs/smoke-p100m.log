@@ -1,0 +1,211 @@
+== 2026-11-28T19:21:45Z smoke-p100m (code d72cc7e)
+Total Nodes:4
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-28-165.ec2.internal:8041	        RUNNING	ip-172-31-28-165.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:2982 MB, VMem:2982 MB, VCores:0.02
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-17-116.ec2.internal:8041	        RUNNING	ip-172-31-17-116.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3011 MB, VMem:3011 MB, VCores:0.023325557
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-28-201.ec2.internal:8041	        RUNNING	ip-172-31-28-201.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3039 MB, VMem:3039 MB, VCores:0.016661113
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-27-18.ec2.internal:8041	        RUNNING	ip-172-31-27-18.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3025 MB, VMem:3025 MB, VCores:0.059980005
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 19:21:52 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+                                                                                
+26/11/28 19:22:16 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 1:>                                                          (0 + 1) / 1]
+
+[Stage 3:>                                                        (0 + 24) / 50]
+
+[Stage 3:=========>                                               (8 + 24) / 50]
+
+[Stage 3:==========>                                              (9 + 24) / 50]
+
+[Stage 3:=====================>                                  (19 + 24) / 50]
+
+[Stage 3:===================================>                    (32 + 18) / 50]
+
+[Stage 3:======================================>                 (34 + 16) / 50]
+
+[Stage 3:===============================================>         (42 + 8) / 50]
+
+                                                                                
+{"table": "store/ogbn-papers100M/nodes", "rows": 111059956, "expected": 111059956, "ok": true}
+
+[Stage 7:>                                                          (0 + 1) / 1]
+
+                                                                                
+{"table": "store/ogbn-papers100M/edges", "rows": 3228124712, "expected": 3228124712, "ok": true}
+{"table": "store/ogbn-papers100M/masks", "rows": 111059956, "expected": 111059956, "ok": true}
+{"table": "store/ogbn-papers100M/communities/nk_leiden_c10000", "rows": 111059956, "expected": 111059956, "ok": true}
+== 4 tables, 0 with problems
+== 2026-11-28T19:22:32Z smoke-p100m done
+== 2026-11-28T23:13:53Z smoke-p100m (code 1c18291)
+Total Nodes:4
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-19-155.ec2.internal:8041	        RUNNING	ip-172-31-19-155.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:2956 MB, VMem:2956 MB, VCores:0.023325557
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-28-142.ec2.internal:8041	        RUNNING	ip-172-31-28-142.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:2982 MB, VMem:2982 MB, VCores:0.029990003
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-27-145.ec2.internal:8041	        RUNNING	ip-172-31-27-145.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:2986 MB, VMem:2986 MB, VCores:0.033322226
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-16-67.ec2.internal:8041	        RUNNING	ip-172-31-16-67.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:2982 MB, VMem:2982 MB, VCores:0.053315565
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 23:14:00 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+                                                                                
+26/11/28 23:14:44 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 1:>                                                          (0 + 1) / 1]
+
+[Stage 3:>                                                        (0 + 24) / 50]
+
+[Stage 3:=========>                                               (8 + 24) / 50]
+
+[Stage 3:=================>                                      (16 + 24) / 50]
+
+[Stage 3:==========================>                             (24 + 24) / 50]
+
+[Stage 3:==================================>                     (31 + 19) / 50]
+
+[Stage 3:======================================>                 (34 + 16) / 50]
+
+[Stage 3:===============================================>         (42 + 8) / 50]
+
+                                                                                
+{"table": "store/ogbn-papers100M/nodes", "rows": 111059956, "expected": 111059956, "ok": true}
+
+[Stage 7:>                                                          (0 + 1) / 1]
+
+                                                                                
+
+[Stage 10:=====================================================>  (48 + 2) / 50]
+
+                                                                                
+{"table": "store/ogbn-papers100M/edges", "rows": 3228124712, "expected": 3228124712, "ok": true}
+
+[Stage 17:======================================================> (49 + 1) / 50]
+
+                                                                                
+{"table": "store/ogbn-papers100M/masks", "rows": 111059956, "expected": 111059956, "ok": true}
+{"table": "store/ogbn-papers100M/communities/nk_leiden_c10000", "rows": 111059956, "expected": 111059956, "ok": true}
+== 4 tables, 0 with problems
+== 2026-11-28T23:15:01Z smoke-p100m done
+== 2026-11-28T23:27:41Z smoke-p100m (code 145046e)
+Total Nodes:4
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-46-63.ec2.internal:8041	        RUNNING	ip-172-31-46-63.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:2989 MB, VMem:2989 MB, VCores:0.013333334
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-33-10.ec2.internal:8041	        RUNNING	ip-172-31-33-10.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3034 MB, VMem:3034 MB, VCores:0.019993335
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-32-56.ec2.internal:8041	        RUNNING	ip-172-31-32-56.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3026 MB, VMem:3026 MB, VCores:0.026666667
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-37-119.ec2.internal:8041	        RUNNING	ip-172-31-37-119.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3018 MB, VMem:3018 MB, VCores:0.019993335
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 23:27:48 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+                                                                                
+26/11/28 23:28:20 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 1:>                                                          (0 + 1) / 1]
+
+[Stage 3:>                                                        (0 + 24) / 50]
+
+[Stage 3:=========>                                               (8 + 24) / 50]
+
+[Stage 3:=================>                                      (16 + 24) / 50]
+
+[Stage 3:==========================>                             (24 + 24) / 50]
+
+[Stage 3:====================================>                   (33 + 17) / 50]
+
+[Stage 3:======================================>                 (34 + 16) / 50]
+
+[Stage 3:===============================================>         (42 + 8) / 50]
+
+                                                                                
+{"table": "store/ogbn-papers100M/nodes", "rows": 111059956, "expected": 111059956, "ok": true}
+
+[Stage 8:>                                                          (0 + 1) / 1]
+
+[Stage 10:======================================================> (49 + 1) / 50]
+
+                                                                                
+{"table": "store/ogbn-papers100M/edges", "rows": 3228124712, "expected": 3228124712, "ok": true}
+{"table": "store/ogbn-papers100M/masks", "rows": 111059956, "expected": 111059956, "ok": true}
+{"table": "store/ogbn-papers100M/communities/nk_leiden_c10000", "rows": 111059956, "expected": 111059956, "ok": true}
+== 4 tables, 0 with problems
+== 2026-11-28T23:28:38Z smoke-p100m done

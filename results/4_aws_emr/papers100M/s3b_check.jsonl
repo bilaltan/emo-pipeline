@@ -1,0 +1,1 @@
+{"note": "Stage 3b seed 0 at 95931c1 (old) vs 1c18291 (cap 1,000, lean path)", "units": [634, 634], "unit_cols_differing": [], "run_differing": {}, "acc": [0.747732017888831, 0.747732017888831], "git": ["95931c1", "1c18291"], "macro_cap_b": 1000, "lean_b": true, "stage3b_s": [288.95, 279.08], "peak_mem_mb_max": [null, 1278.21824], "identical": true}

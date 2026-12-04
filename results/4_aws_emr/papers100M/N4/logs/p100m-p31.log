@@ -1,0 +1,49 @@
+== 2026-11-29T01:00:11Z p100m-p3 (code 145046e)
+Total Nodes:4
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-46-63.ec2.internal:8041	        RUNNING	ip-172-31-46-63.ec2.internal:8042	                           0
+ip-172-31-33-10.ec2.internal:8041	        RUNNING	ip-172-31-33-10.ec2.internal:8042	                           0
+ip-172-31-32-56.ec2.internal:8041	        RUNNING	ip-172-31-32-56.ec2.internal:8042	                           0
+ip-172-31-37-119.ec2.internal:8041	        RUNNING	ip-172-31-37-119.ec2.internal:8042	                           0
+== 2026-11-29T01:00:13Z Stage 3b seed 1 W=16
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/29 01:00:19 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-papers100M / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (111,059,956 nodes, 3,228,124,712 edges)  [0.0s]
+  [Phase 3b] p2_nodes is materialized; node loading: direct
+  Dataset: ogbn-papers100M | Algorithm: nk_leiden
+    - Major communities (>= 100): 26954
+    - Minor communities (< 100): 7718
+    - CaaN macro-graph read from Phase 2 in 7.4s (26,954 super-nodes, 76,501 minor nodes, 77,113,206 edges)
+
+============================================================
+  PHASE 3b — GNN Training (CaaN): ogbn-papers100M / nk_leiden / sage
+  tag=local_ogbn-papers100M_nk_leiden_c10000
+============================================================
+  Warning: Skipped warm-start driver pre-training: warm start disabled
+  ✓ Minor-community nodes scored by the global model / by units: test 0.5513 / 0.5513, val 0.6027 / 0.6027 (0.0% of minor test nodes held by a trained unit; reported: global)
+  ✓ Unit reads: 8009.0 s over all tasks, 107,848 GETs, 116.38 GiB (s3_emu=(0.0, 0.0))
+  ✓ Mean CaaN comm acc = 0.1077
+  ✓ Weighted CaaN comm acc = 0.5513
+  ✓ Wall time: 3654.7s
+    ✓ Saved checkpoint locally: /opt/lakegrl/lakegrl-code/data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-papers100M_nk_leiden_sage_macro.parquet
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      —
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        0.5513
+  Stage 3b link AUC        0.5000
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         3713.8s
+
+  appended to results/aws/p100m/p100m_train.jsonl
+== 2026-11-29T02:02:29Z p100m-p3 done

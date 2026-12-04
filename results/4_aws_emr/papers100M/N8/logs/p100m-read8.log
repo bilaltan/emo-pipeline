@@ -1,0 +1,11 @@
+== 2026-11-30T00:57:04Z p100m-read (code d3af64c)
+== results/aws/p100m/N8/work/ogbn-papers100M_row5.json: 1,000 bins, 26,954 work items, 32 readers (Spark tasks), GET = count
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/30 00:57:18 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 0:    262.9 s   107,880 GETs   124.96 GB | 221,719,146 node rows, 2,123,730,073 edges | 342f9ee3
+26/11/30 01:02:05 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 1:    257.3 s   107,880 GETs   124.96 GB | 221,719,146 node rows, 2,123,730,073 edges | 342f9ee3
+26/11/30 01:06:45 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+  run 2:    255.1 s   107,880 GETs   124.96 GB | 221,719,146 node rows, 2,123,730,073 edges | 342f9ee3
+== 2026-11-30T01:11:24Z p100m-read done

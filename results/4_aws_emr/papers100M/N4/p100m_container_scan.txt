@@ -1,0 +1,7 @@
+# YARN container logs of j-02332252SWM16L0B5W6D (EMR log push to s3://<bucket>/emr-logs/), scanned 2026-11-28 after
+# termination: 2 applications (0001 smoke, 0002 Phase 2), 21 containers, 103 log files.
+# Phase 2 = 17 containers = 1 AM + 16 executors (no executor replaced).
+# OOM / "Container killed" / "Lost executor" / "Lost task" / FetchFailed / ExecutorLostFailure / "No space left": 0
+#   (the only "OutOfMemoryError" hits are the JVM option -XX:OnOutOfMemoryError='kill -9 %p' in launch commands)
+# ERROR lines: 0. WARN lines: 38 ConfigurationUtils, 19 ConfigurationHelper, 2 NativeCodeLoader (startup config).
+# "Exception in task" / failed task lines: 0

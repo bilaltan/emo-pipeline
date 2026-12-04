@@ -11,5 +11,4 @@ minus its read. The one-time Phases 1-2 are not on the x-axis.
 |---|---|
 | `full.jsonl` | Full-graph GraphSAGE runs (no Phase 1) |
 | `pipeline.jsonl` | LakeGRL runs, Stage 3b alone on the stored view (`stage3_only`) |
-| `peak.jsonl` | Peak GPU of the LakeGRL runs |
 | `SUMMARY.md` | The curves as a table (mean ± sample std over the seeds) |

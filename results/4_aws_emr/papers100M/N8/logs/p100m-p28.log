@@ -1,0 +1,70 @@
+== 2026-11-29T23:32:35Z p100m-p2 (code d3af64c)
+Total Nodes:8
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-27-150.ec2.internal:8041	        RUNNING	ip-172-31-27-150.ec2.internal:8042	                           0
+ip-172-31-21-71.ec2.internal:8041	        RUNNING	ip-172-31-21-71.ec2.internal:8042	                           0
+ip-172-31-20-231.ec2.internal:8041	        RUNNING	ip-172-31-20-231.ec2.internal:8042	                           0
+ip-172-31-27-38.ec2.internal:8041	        RUNNING	ip-172-31-27-38.ec2.internal:8042	                           0
+ip-172-31-19-33.ec2.internal:8041	        RUNNING	ip-172-31-19-33.ec2.internal:8042	                           0
+ip-172-31-28-35.ec2.internal:8041	        RUNNING	ip-172-31-28-35.ec2.internal:8042	                           0
+ip-172-31-23-127.ec2.internal:8041	        RUNNING	ip-172-31-23-127.ec2.internal:8042	                           0
+ip-172-31-20-255.ec2.internal:8041	        RUNNING	ip-172-31-20-255.ec2.internal:8042	                           0
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/29 23:32:43 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+======================================================================
+  LakeGRL full pipeline — ogbn-papers100M / nk_leiden / sage
+======================================================================
+  Phase 0: reusing existing Delta tables (111,059,956 nodes, 3,228,124,712 edges)  [0.0s]
+
+============================================================
+  PHASE 1 — Community Detection: ogbn-papers100M
+============================================================
+  Graph loaded: 111,059,956 nodes | 3,228,124,712 edges  [56.4s]
+
+  ── [NK_LEIDEN] (Loaded from S3 Checkpoint) ──
+    ✓ Loaded 34,672 communities, skipping detection.
+
+============================================================
+  PHASE 2 — Partitioning: ogbn-papers100M
+============================================================
+
+  ── [NK_LEIDEN]  tag=local_ogbn-papers100M_nk_leiden_c10000 ──
+  Valid(≥100)=26,954
+  Halo capped at min(members, 10,000 - members): 26,589 units above it
+  Edges kept: 2,123,730,073 (65.8%)
+  Row group (√ rule): 2 MB from ~121,907 MB over 26,954 units
+  p2_layout=hive_merged: 0 small communities -> 0 shared partitions; 26,954 own partitions
+  ✓ [nk_leiden] Phase 2 done in 2759.5s (materialized partition table, hive_merged layout)
+    steps: build_s 565.9, plan_s 401.6, write_s 1262.4, macro_s 529.6
+
+----------------------------------------------------------------------
+  PIPELINE RESULT
+----------------------------------------------------------------------
+  Phase 1 communities      34672
+  Phase 3 units            —
+  Stage 3a node acc        —
+  Stage 3a link AUC        —
+  Stage 3b node acc        —
+  Stage 3b link AUC        —
+  Baseline node acc        —
+  Baseline link AUC        —
+  total wall clock         2864.0s
+
+  appended to results/aws/p100m/N8/p100m_phase2.jsonl
+communities/ 65 659052989
+edges/ 157 20273058992
+masks/ 65 449516451
+nodes/ 439 57349414685
+p2_edges/ 53915 13080499762
+p2_macro_edges/ 9 295912648
+p2_macro_nodes/ 9 107525399
+p2_nodes/ 53915 230161625999
+p2_unit_plan/ 9 329170
+20:25:58 0 0
+20:39:36 0 0
+20:47:46 0 0
+19:58:58 0 0
+20:47:43 0 0
+== 2026-11-30T00:21:28Z p100m-p2 done

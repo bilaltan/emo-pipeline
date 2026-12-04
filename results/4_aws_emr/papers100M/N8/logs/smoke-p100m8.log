@@ -1,0 +1,95 @@
+== 2026-11-29T23:30:47Z smoke-p100m (code d3af64c)
+Total Nodes:8
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-27-150.ec2.internal:8041	        RUNNING	ip-172-31-27-150.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3026 MB, VMem:3026 MB, VCores:0.023325557
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-21-71.ec2.internal:8041	        RUNNING	ip-172-31-21-71.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3041 MB, VMem:3041 MB, VCores:0.046666667
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-20-231.ec2.internal:8041	        RUNNING	ip-172-31-20-231.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3037 MB, VMem:3037 MB, VCores:0.05664778
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-27-38.ec2.internal:8041	        RUNNING	ip-172-31-27-38.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:2997 MB, VMem:2997 MB, VCores:0.016661113
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-19-33.ec2.internal:8041	        RUNNING	ip-172-31-19-33.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3049 MB, VMem:3049 MB, VCores:0.06666666
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-28-35.ec2.internal:8041	        RUNNING	ip-172-31-28-35.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3060 MB, VMem:3060 MB, VCores:0.05
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-23-127.ec2.internal:8041	        RUNNING	ip-172-31-23-127.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3043 MB, VMem:3043 MB, VCores:0.03
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+ip-172-31-20-255.ec2.internal:8041	        RUNNING	ip-172-31-20-255.ec2.internal:8042	                           0
+Detailed Node Information :
+	Configured Resources : <memory:24576, vCores:8>
+	Allocated Resources : <memory:0, vCores:0>
+	Resource Utilization by Node : PMem:3030 MB, VMem:3030 MB, VCores:0.023333333
+	Resource Utilization by Containers : PMem:0 MB, VMem:0 MB, VCores:0.0
+	Node-Labels : 
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/29 23:30:54 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+                                                                                
+26/11/29 23:31:23 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 1:>                                                          (0 + 1) / 1]
+
+[Stage 3:>                                                        (0 + 48) / 50]
+
+[Stage 3:=========>                                               (8 + 42) / 50]
+
+[Stage 3:===========>                                            (10 + 40) / 50]
+
+[Stage 3:====================>                                   (18 + 32) / 50]
+
+[Stage 3:======================================>                 (34 + 16) / 50]
+
+                                                                                
+{"table": "store/ogbn-papers100M/nodes", "rows": 111059956, "expected": 111059956, "ok": true}
+
+[Stage 8:>                                                          (0 + 1) / 1]
+
+                                                                                
+{"table": "store/ogbn-papers100M/edges", "rows": 3228124712, "expected": 3228124712, "ok": true}
+
+[Stage 14:>                                                         (0 + 1) / 1]
+
+                                                                                
+{"table": "store/ogbn-papers100M/masks", "rows": 111059956, "expected": 111059956, "ok": true}
+{"table": "store/ogbn-papers100M/communities/nk_leiden_c10000", "rows": 111059956, "expected": 111059956, "ok": true}
+== 4 tables, 0 with problems
+== 2026-11-29T23:31:41Z smoke-p100m done

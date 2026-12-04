@@ -1,0 +1,4 @@
+{"store": "/home/user/lakegrl/store_nk", "dataset": "ogbn-arxiv", "feature_column": "features", "feat_dim": 128}
+{"store": "/home/user/lakegrl/store_nk", "dataset": "reddit", "feature_column": "features", "feat_dim": 602}
+{"store": "/home/user/lakegrl/store_nk", "dataset": "ogbn-products", "feature_column": "features", "feat_dim": 100}
+{"store": "/mnt/d/lakegrl_papers100M/store", "dataset": "ogbn-papers100M", "feature_column": "features", "feat_dim": 128}

@@ -106,3 +106,45 @@ EMR end-to-end run (2026-11-27, ParallelLeiden partition; a first attempt that s
 4_aws_emr/e2e/logs/expA-nk.log  <-  results/aws/e2e/logs/expA-nk.log
 4_aws_emr/e2e/logs/lp-p24.log  <-  results/aws/e2e/logs/lp-p24.log
 4_aws_emr/e2e/logs/smoke-nk.log  <-  results/aws/e2e/logs/smoke-nk.log
+Paper version of 2026-12-04: Table 2 counts and feature sizes; ogbn-papers100M on EMR (Phase 2, cold reads, Stage 3b; N = 4 and 8); training labels per unit; macro-graph cap check on ogbn-products
+0_datasets/table2_counts.jsonl  <-  results/nk_rerun/table2_counts.jsonl  (all 4 lines)
+0_datasets/dataset_dims.jsonl  <-  results/nk_rerun/dataset_dims.jsonl  (all 4 lines)
+4_aws_emr/papers100M/N4/p100m_phase2.jsonl  <-  results/aws/p100m/p100m_phase2.jsonl  (all 1 lines)
+4_aws_emr/papers100M/N4/p100m_read.jsonl  <-  results/aws/p100m/p100m_read.jsonl  (all 3 lines)
+4_aws_emr/papers100M/N4/p100m_train.jsonl  <-  results/aws/p100m/p100m_train.jsonl  (all 3 lines)
+4_aws_emr/papers100M/N4/p100m_s3_size.txt  <-  results/aws/p100m/p100m_s3_size.txt
+4_aws_emr/papers100M/N4/SUMMARY.md  <-  results/aws/p100m/SUMMARY.md
+4_aws_emr/papers100M/N4/p100m_container_scan.txt  <-  results/aws/p100m/p100m_container_scan.txt
+4_aws_emr/papers100M/N4/p100m_p3_container_scan.txt  <-  results/aws/p100m/p100m_p3_container_scan.txt
+4_aws_emr/papers100M/N4/logs/p100m-p24.log  <-  results/aws/p100m/logs/p100m-p24.log
+4_aws_emr/papers100M/N4/logs/p100m-p30.log  <-  results/aws/p100m/logs/p100m-p30.log
+4_aws_emr/papers100M/N4/logs/p100m-p31.log  <-  results/aws/p100m/logs/p100m-p31.log
+4_aws_emr/papers100M/N4/logs/p100m-p32.log  <-  results/aws/p100m/logs/p100m-p32.log
+4_aws_emr/papers100M/N4/logs/p100m-read4.log  <-  results/aws/p100m/logs/p100m-read4.log
+4_aws_emr/papers100M/N4/logs/smoke-p100m.log  <-  results/aws/p100m/logs/smoke-p100m.log
+4_aws_emr/papers100M/N8/p100m_phase2.jsonl  <-  results/aws/p100m/N8/p100m_phase2.jsonl  (all 1 lines)
+4_aws_emr/papers100M/N8/p100m_read.jsonl  <-  results/aws/p100m/N8/p100m_read.jsonl  (all 3 lines)
+4_aws_emr/papers100M/N8/p100m_train.jsonl  <-  results/aws/p100m/N8/p100m_train.jsonl  (all 3 lines)
+4_aws_emr/papers100M/N8/p100m_s3_size.txt  <-  results/aws/p100m/N8/p100m_s3_size.txt
+4_aws_emr/papers100M/N8/SUMMARY.md  <-  results/aws/p100m/N8/SUMMARY.md
+4_aws_emr/papers100M/N8/p100m_n8_container_scan.txt  <-  results/aws/p100m/N8/p100m_n8_container_scan.txt
+4_aws_emr/papers100M/N8/logs/p100m-p28.log  <-  results/aws/p100m/N8/logs/p100m-p28.log
+4_aws_emr/papers100M/N8/logs/p100m-p30.log  <-  results/aws/p100m/N8/logs/p100m-p30.log
+4_aws_emr/papers100M/N8/logs/p100m-p31.log  <-  results/aws/p100m/N8/logs/p100m-p31.log
+4_aws_emr/papers100M/N8/logs/p100m-p32.log  <-  results/aws/p100m/N8/logs/p100m-p32.log
+4_aws_emr/papers100M/N8/logs/p100m-read8.log  <-  results/aws/p100m/N8/logs/p100m-read8.log
+4_aws_emr/papers100M/N8/logs/smoke-p100m8.log  <-  results/aws/p100m/N8/logs/smoke-p100m8.log
+4_aws_emr/papers100M/label_breakdown.jsonl  <-  results/aws/p100m/label_breakdown.jsonl  (all 2 lines)
+4_aws_emr/papers100M/s3b_check.jsonl  <-  results/aws/p100m/s3b_check.jsonl  (all 1 lines)
+4_aws_emr/papers100M/units/papers100M_N4_seed0.parquet  <-  results/aws/p100m/units_seed0.parquet  (per-unit Stage 3b records, seed 0)
+4_aws_emr/papers100M/units/products_s3b_seed0.parquet  <-  results/aws/p100m/s3b_check_runs/units_new.parquet  (per-unit Stage 3b records, seed 0)
+Removed for the paper version of 2026-12-04 (no number of the paper uses them any more; all in the git history):
+1_tableA_storage/rowgroup_floor_sweep/ (the row-group floor sweep is no longer in the text)
+1_tableA_storage/unit_counts.jsonl (units vs C_max: no longer in the text)
+2_tableB_grl/community_id/ (the community-ID paragraph is no longer in the paper)
+3_halo_and_preproc/phase12_timing_parallel_split.jsonl, phase12_timing_sequential_split.jsonl (earlier leidenalg partition)
+3_halo_and_preproc/phase1_parallel_leiden/compare.jsonl (leidenalg vs ParallelLeiden detection times: no longer in the text)
+4_aws_emr/e2e/lp_phase2.jsonl, 4_aws_emr/e2e/logs/lp-p24.log (link-prediction Phase 2 on EMR: no longer in the text)
+4_aws_emr/expA_and_W_sweep/ and 4_aws_emr/node_scaling/ (earlier partition; superseded by e2e/), except expB_train.jsonl,
+  nodes_train.jsonl and their logs, kept for the one sentence that compares four workers on one node and on four nodes
+convergence/peak.jsonl (GPU peaks of the convergence runs: not in the paper)

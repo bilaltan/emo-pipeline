@@ -1,0 +1,11 @@
+# YARN container logs of j-02438223ARVYE7XFDREK (Phase 3; EMR log push to s3://<bucket>/emr-logs/), scanned 2026-11-28
+# after termination: 7 applications (0001 smoke, 0002 Stage 3b seed 0, 0003-0005 the
+# cold reads, 0006-0007 seeds 1-2), 106 containers, 523 log files. Every application after the smoke = 17 containers
+# = 1 AM + 16 executors: no executor lost or replaced.
+# OOM / "Container killed" / "exceeding memory limits" / "Lost executor" / "Lost task" / FetchFailed /
+#   ExecutorLostFailure / "No space left": 0 (the only "OutOfMemoryError" hits are the JVM option
+#   -XX:OnOutOfMemoryError='kill -9 %p' in launch commands)
+# ERROR lines: 0. WARN lines: 160 ConfigurationUtils, 99 ConfigurationHelper, 7 NativeCodeLoader (startup config).
+# "Exception in task" / failed task lines: 0
+# Container limit: 4 GB executor memory + 1.5 GB overhead (the PySpark worker that trains the units runs in the
+# overhead); the units' worker process peaked at 2,589-2,618 MB (ru_maxrss, units_seed*.parquet peak_mem_mb).

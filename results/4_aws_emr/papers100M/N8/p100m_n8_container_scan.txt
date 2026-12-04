@@ -1,0 +1,55 @@
+# YARN container logs of j-07542661K2QTL7W4W7JF (8-node run; EMR log push to s3://<bucket>/emr-logs/), scanned 2026-11-29
+# after termination: 8 applications (0001 smoke, 0002 Phase 2, 0003 Stage 3b seed 0,
+# 0004-0006 the cold reads, 0007-0008 seeds 1-2), 238 containers, 1,182 log files. Every application after the smoke =
+# 33 containers = 1 AM + 32 executors: no executor lost or replaced.
+# OOM / "Container killed" / "exceeding memory limits" / "Lost executor" / "Lost task" / FetchFailed /
+#   ExecutorLostFailure / "No space left": 0 (the only "OutOfMemoryError" hits are the JVM option
+#   -XX:OnOutOfMemoryError='kill -9 %p' in launch commands)
+# ERROR lines: 0. WARN lines: 367 ConfigurationUtils, 230 ConfigurationHelper, 8 NativeCodeLoader (startup config).
+# "Exception in task" / failed task lines: 0
+containers: 238, log files: 1182
+== application_1795994926952_0001: 7 containers
+      6 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+      6 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+      6 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== application_1795994926952_0002: 33 containers
+     32 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+     32 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+     32 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== application_1795994926952_0003: 33 containers
+     32 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+     32 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+     32 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== application_1795994926952_0004: 33 containers
+     32 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+     32 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+     32 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== application_1795994926952_0005: 33 containers
+     32 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+     32 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+     32 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== application_1795994926952_0006: 33 containers
+     32 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+     32 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+     32 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== application_1795994926952_0007: 33 containers
+     32 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+     32 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+     32 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== application_1795994926952_0008: 33 containers
+     32 OutOfMemoryError=kill -9 %p' '-XX:+UseTransparentHugePages' '-XX:+UseParalle
+     32 OutOfMemoryError=kill -9 %p' '-XX:+IgnoreUnrecognizedVMOptions' '--add-opens
+     32 OutOfMemoryError=kill -9 %p' '-Djava.net.preferIPv6Addresses=false' '-verbos
+      3 OutOfMemoryError=kill -9 %p' \ 
+== ERROR / WARN lines in all containers (by logger)
+    367 WARN ConfigurationUtils
+    230 WARN ConfigurationHelper
+      8 WARN NativeCodeLoader
+0
