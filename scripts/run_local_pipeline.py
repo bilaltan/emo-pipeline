@@ -293,6 +293,9 @@ def main():
     # drop (CaaN, default): communities below --min-size leave the units and Stage 3b scores their nodes with
     # CaaN's global model (super-nodes + minor nodes); misc packs them into shared bins; keep makes each a unit.
     ap.add_argument("--tiny-comm", default="drop", choices=["drop", "misc", "keep"])
+    ap.add_argument("--macro-cap", type=int, default=1000,
+                    help="Stage 3b: above this many super-nodes a unit keeps the ones its cut edges reach most "
+                         "(arXiv, Reddit, products are below it); 0 = all")
     ap.add_argument("--minor-score", default="global", choices=["global", "unit"],
                     help="who scores minor-community nodes in stage3b_node_acc: CaaN's global model or the unit "
                          "they have most edges into (both are recorded)")
@@ -353,6 +356,8 @@ def main():
     # Table A row 8b (Table B rows 3-5): --p2-layout hive_merged --p2-rg-floor-mb 2 --p2-one-file
     ap.add_argument("--p2-rg-floor-mb", type=float, default=0.0, help="auto row group: at least this (bounded sqrt rule)")
     ap.add_argument("--p2-one-file", action="store_true", help="one file per Phase 2 directory (Table A rows 6-8)")
+    ap.add_argument("--p2-macro", action="store_true",
+                    help="also write the macro-graph with --stop-after 2 (Phase 2 alone, as in an end-to-end run)")
     ap.add_argument("--p2-time-split", action="store_true",
                     help="Table B runtime breakdown: cache Phase 2's rows before the write, to time the write alone")
     ap.add_argument("--pack-train", action="store_true",
@@ -479,7 +484,7 @@ def main():
                    rg_mb=args.p2_rg_mb if args.p2_rg_mb == "auto" else float(args.p2_rg_mb) or None,
                    block_cap=None if args.p2_plain else args.max_nodes, halo_cap=c_split,
                    rg_floor_mb=args.p2_rg_floor_mb, one_file_per_dir=args.p2_one_file, time_split=args.p2_time_split,
-                   macro_graph=args.stop_after in ("3b", "4"))   # CaaN's macro-graph, for Stage 3b
+                   macro_graph=args.stop_after in ("3b", "4") or args.p2_macro)   # CaaN's macro-graph, for Stage 3b
 
     if args.stop_after != "4":
         args.skip_baseline = True
@@ -491,7 +496,8 @@ def main():
                     local_data_dir=work_dir, node_loading=args.node_loading, max_nodes_per_community=args.max_nodes,
                     node_patience=args.node_patience, tiny_comm_handling=args.tiny_comm,
                     s3_emu=parse_emu(args.s3_emu), minor_score=args.minor_score,
-                    block_oversized=args.unit_split == "idmod", device=args.device, work_out=args.work_out)
+                    block_oversized=args.unit_split == "idmod", device=args.device, work_out=args.work_out,
+                    macro_cap=args.macro_cap)
     if args.stop_after != "2" and (args.stage3a or args.stage3a_halo):
         t3 = {}
         run_phase3b(spark, sc, [DS], [args.alg], timing=t3, results=r3,
@@ -567,6 +573,9 @@ def main():
         "stage3b_link_auc": a3b.get("weighted_comm_link_auc"),
         "cores": args.cores, "s3_emu": args.s3_emu, "stage3b_read_s": a3b.get("read_s"), "stage3b_read_gets": a3b.get("read_gets"),
         "stage3b_read_bytes": a3b.get("read_bytes"),
+        "macro_cap": args.macro_cap, "stage3b_macro_lean": a3b.get("macro_lean"),
+        # the units' worker process peak RSS (ru_maxrss), for the 4 GB worker bound
+        "stage3b_peak_mem_mb_max": float(r3b[k]["peak_mem_mb"].max()) if k in r3b else None,
         # training compute summed over units (+ CaaN's global model): Table B's GPU training time
         **{f"{s}_train_s": float(st[k]["node_train_time_s"].sum()) if k in st else None
            for s, st in (("stage3a", r3), ("stage3b", r3b))},

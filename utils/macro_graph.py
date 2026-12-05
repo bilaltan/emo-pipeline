@@ -34,7 +34,9 @@ def macro_tables(comms_df, major_df, nodes_df, masks_df, edges_df, with_minor):
     from pyspark.sql import functions as F
     c = (comms_df.select('id', 'community_id')
          .join(F.broadcast(major_df.select('community_id').withColumn('_maj', F.lit(True))), 'community_id', 'left'))
-    sup = (nodes_df.select('id', 'features').join(F.broadcast(c.filter(F.col('_maj')).select('id', 'community_id')), 'id')
+    # no broadcast of the per-node maps below (one row per node: 111M on papers100M); Spark
+    # still broadcasts them when they are small enough (spark.sql.autoBroadcastJoinThreshold)
+    sup = (nodes_df.select('id', 'features').join(c.filter(F.col('_maj')).select('id', 'community_id'), 'id')
            .groupBy('community_id')
            .applyInPandas(mean_features, schema='community_id long, mean_features array<float>')
            .select((F.lit(-1000) - F.col('community_id')).alias('macro_id'), 'community_id',
@@ -43,14 +45,14 @@ def macro_tables(comms_df, major_df, nodes_df, masks_df, edges_df, with_minor):
     nodes = sup
     if with_minor:
         minor = (nodes_df.select('id', 'label', 'features')
-                 .join(F.broadcast(c.filter(F.col('_maj').isNull()).select('id', 'community_id')), 'id')
+                 .join(c.filter(F.col('_maj').isNull()).select('id', 'community_id'), 'id')
                  .join(masks_df.select('id', 'split'), 'id', 'left')
                  .select(F.col('id').alias('macro_id'), 'community_id', 'features', 'label', 'split'))
         nodes = sup.unionByName(minor)
     m = c.select('id', F.when(F.col('_maj'), F.lit(-1000) - F.col('community_id')).otherwise(F.col('id')).alias('m'))
     edges = (edges_df.select('src', 'dst')
-             .join(F.broadcast(m.toDF('src', 'u')), 'src', 'left')
-             .join(F.broadcast(m.toDF('dst', 'v')), 'dst', 'left')
+             .join(m.toDF('src', 'u'), 'src', 'left')
+             .join(m.toDF('dst', 'v'), 'dst', 'left')
              .select(F.coalesce('u', 'src').alias('src'), F.coalesce('v', 'dst').alias('dst'))
              .filter(F.col('src') != F.col('dst'))
              .distinct())
@@ -98,7 +100,8 @@ def read_small(uri):
 
 
 def load_macro(spark, p_alg):
-    """(super_nodes_dict, minor_nodes_dict, caan_edges) in the form phase3b_caan._build_macro returns them."""
+    """(super_nodes_dict, minor_nodes_dict, caan_edges) as phase3b_caan._build_macro returns them, but the edges as
+    one (E, 2) int64 array, not a list of tuples (77M edges on papers100M: ~9 GB of Python tuples on the driver)."""
     import numpy as np
     import pandas as pd
     mn = read_small(p_alg['p2_macro_nodes'])
@@ -111,7 +114,7 @@ def load_macro(spark, p_alg):
                                  'split': str(s)}
                         for i, f, l, s in zip(minor['macro_id'], minor['features'], minor['label'], minor['split'])}
     me = read_small(p_alg['p2_macro_edges'])
-    return super_nodes_dict, minor_nodes_dict, list(zip(me['src'].tolist(), me['dst'].tolist()))
+    return super_nodes_dict, minor_nodes_dict, np.column_stack([me['src'].to_numpy(np.int64), me['dst'].to_numpy(np.int64)])
 
 
 def load_plan(spark, p_alg):

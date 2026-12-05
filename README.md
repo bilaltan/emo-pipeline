@@ -52,20 +52,17 @@ GET) with the page cache dropped first. `<ds>` is `ogbn-arxiv`, `reddit` or `ogb
 ```bash
 bash experiments/nk_leiden/run.sh                  # Phase 1 on the three graphs, leidenalg vs ParallelLeiden
 bash experiments/nk_rerun/run.sh prep              # Phase 0 tables of the link-prediction graphs
-# Section 4.1, Table 3: rows 1-8b and 3b-5b (3 writes, 3 coalesced cold reads each), row 8a
+# Section 4.2, Table 3: rows 1-8b and 3b-5b (3 writes, 3 coalesced cold reads each), row 8a
 bash experiments/nk_rerun/run.sh tableA <ds>
 bash experiments/nk_rerun/run.sh row8a-r3          # row 8a written 3 times (ogbn-products)
 bash experiments/nk_rerun/run.sh rr-read           # rows 6-8 with the first (round-robin) schedule
-bash experiments/nk_rerun/run.sh rgfloor           # row-group floor 0-16 MB
-bash scripts/wsl_run.sh python experiments/nk_rerun/unit_counts.py --out results/nk_rerun/tableA/unit_counts.jsonl
-# Section 4.2, Table 4: rows 3-5 (seeds 0-2, cold reads, GPU peaks), one worker, community IDs
+# Section 4.3, Table 4: rows 3-5 (seeds 0-2, cold reads, GPU peaks), one worker (seed 0)
 bash experiments/nk_rerun/run.sh tableB <ds>
 bash experiments/nk_rerun/run.sh one-worker <ds>
-bash experiments/nk_rerun/run.sh commid
-# Section 4.3, Table 5: Phases 1-2 of the link-prediction graphs, halo storage and read, cross AUC, full graph (M0)
+# Section 4.5, Table 5: Phases 1-2 of the link-prediction graphs, halo storage and read, cross AUC, full graph (M0)
 bash experiments/nk_rerun/run.sh halo-inputs; bash experiments/nk_rerun/run.sh halo-table
 bash experiments/nk_rerun/run.sh halo-auc; bash experiments/nk_rerun/run.sh halo-m0
-# Backbones (Table 8), C_max sweep (Table 9), convergence (Figure 2)
+# Backbones (Table 6), C_max sweep (Table 7), convergence (Figure 2)
 bash experiments/nk_rerun/run.sh bb <ds> <sage|gcn|gatv2> [workers]
 bash experiments/nk_rerun/run.sh cmax <5000|10000|20000|40000>
 bash experiments/nk_rerun/run.sh cv <ogbn-products|reddit>
@@ -76,15 +73,18 @@ python experiments/nk_rerun/summary.py             # every table as "new (old)"
 Rows 1-2 of Table 4 do not use Phase 1: `experiments/baselines/node_baselines.py` (full-graph GraphSAGE,
 Cluster-GCN), run by `bash experiments/tableB/run.sh <ds>`; the 500-epoch footnote is
 `node_baselines.py --dataset <ds> --method full --cache ~/lakegrl/store/<ds>/tableB_full --device cuda --epochs 500`.
-The full-graph backbones of Table 8 are `node_baselines.py --model gcn|gatv2`, and Figure 2's full-graph curve is
+The full-graph backbones of Table 6 are `node_baselines.py --model gcn|gatv2`, and Figure 2's full-graph curve is
 `experiments/convergence/run.sh`. ogbn-papers100M's Phase 0 is `experiments/papers100M/ingest_raw.py`; its Phase 1
 is `run_local_pipeline.py` with Table B row 5's flags and `--alg nk_leiden` on one 64-core node, stopped when
 Phase 2 starts (Phase 2 runs on EMR).
 
-**Section 4.4, Amazon EMR.** `experiments/aws/README.md` lists the steps: upload the inputs
+**Section 4.7, Amazon EMR.** `experiments/aws/README.md` lists the steps: upload the inputs
 (`experiments/aws/upload.sh tables-nk`, then `code`), create the cluster with `scripts/emr_cluster.sh`, then run
 `experiments/aws/run.sh smoke-nk`, `e2e N` for N = 1, 2, 4, 8 core nodes (resizing the cluster between them),
-`expA-nk` and `lp-p2 N`; `experiments/aws/summary_e2e.py` builds the tables.
+`expA-nk` and `lp-p2 N`; `experiments/aws/summary_e2e.py` builds the tables. ogbn-papers100M: `upload.sh tables-p100m`,
+then on N = 4 and 8 core nodes `smoke-p100m N`, `p100m-p2 N`, `p100m-p3 S N` for seeds 0-2 and `p100m-read N`;
+`experiments/aws/summary_p100m.py` builds its summary. Stage 3b caps the macro-graph at 1,000 super-nodes per unit
+(`run_local_pipeline.py --macro-cap`, default 1,000); ogbn-arxiv, Reddit and ogbn-products are below the cap.
 
 ## Results
 

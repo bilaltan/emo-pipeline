@@ -1,0 +1,4 @@
+{"table": "store/ogbn-papers100M/nodes", "rows": 111059956}
+{"table": "store/ogbn-papers100M/edges", "rows": 3228124712}
+{"table": "store/ogbn-papers100M/masks", "rows": 111059956}
+{"table": "store/ogbn-papers100M/communities/nk_leiden_c10000", "rows": 111059956}

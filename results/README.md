@@ -1,13 +1,13 @@
 # Result records behind the paper
 
 The records that produce every result number of the paper: the abstract and introduction, Section 3's storage ratio,
-and all of Section 4 (setup, Tables 2-9, Figure 2 and the text), one folder per part of the evaluation.
+and all of Section 4 (setup, Tables 2-8, Figure 2 and the text), one folder per part of the evaluation.
 `MANIFEST.txt` lists where each file was written by the scripts and which records were removed as the paper changed.
 
 Phase 1 is NetworKit's ParallelLeiden. It is multi-threaded and not reproducible run to run, so every run on a
 graph reuses one T_pi: the one of the 3-dataset check in `3_halo_and_preproc/phase1_parallel_leiden/`. The
 link-prediction graphs and each C_max of the sweep have their own T_pi, computed once; ogbn-papers100M's T_pi is
-`papers100M_phase1.jsonl`'s ParallelLeiden run. One sentence of Section 4.6 (four workers on one node vs on four
+`papers100M_phase1.jsonl`'s ParallelLeiden run. One sentence of Section 4.7 (four workers on one node vs on four
 nodes) rests on two records of the first, single-threaded leidenalg partition, kept in
 `4_aws_emr/expA_and_W_sweep/` and `4_aws_emr/node_scaling/`; `verify_numbers.py` marks that check "EARLIER partition".
 Every number is the mean ± sample standard deviation (n - 1) over seeds 0-2 or over 3 cold runs, and every record
@@ -34,7 +34,7 @@ Table paths inside the records were written on the experiment machines; the user
 2|E|, the rows of the edge table) and, for ogbn-papers100M, from its EMR records (`n_nodes`, `n_edges` / 2); classes
 from `pipeline.jsonl` (`n_classes`).
 
-## 1_tableA_storage: Section 4.1, the storage layout ablation (Table 3)
+## 1_tableA_storage: Section 4.2, the storage layout ablation (Table 3)
 
 | File | Contents |
 |---|---|
@@ -48,7 +48,7 @@ from `pipeline.jsonl` (`n_classes`).
 Rows 4-5 (Z-order, Liquid clustering) use 3 readers. On ogbn-products they read every tenth work item
 (`bin_sample` = 10), and their time and bytes are scaled by 10 (the "~" values).
 
-## 2_tableB_grl: Section 4.2, node classification (Table 4 and its footnote)
+## 2_tableB_grl: Section 4.3, node classification (Table 4 and its footnote)
 
 | File | Contents |
 |---|---|
@@ -60,7 +60,7 @@ Rows 4-5 (Z-order, Liquid clustering) use 3 readers. On ogbn-products they read 
 | `one_worker/` | Rows 3-5, seed 0, one worker: ogbn-products row 5 peaks at 1.7 GB |
 | `full_sage_500_epochs.jsonl` | Full-graph GraphSAGE for 500 epochs (footnote) |
 
-## 3_halo_and_preproc: link prediction (Table 5) and Phase 1
+## 3_halo_and_preproc: link prediction (Section 4.5, Table 5) and Phase 1
 
 | File | Contents |
 |---|---|
@@ -70,7 +70,7 @@ Rows 4-5 (Z-order, Liquid clustering) use 3 readers. On ogbn-products they read 
 | `phase1_parallel_leiden/pipeline.jsonl` | The 3-dataset run whose T_pi every run reuses (Phase 1 and 2 times, seeds 0-2) |
 | `phase1_parallel_leiden/papers100M_phase1.jsonl` | ogbn-papers100M Phase 1 on a 64-core node (ParallelLeiden; the earlier leidenalg run for comparison) |
 
-## 4_aws_emr: Section 4.6, Amazon EMR 7.5.0 with the tables on S3
+## 4_aws_emr: Section 4.7, Amazon EMR 7.5.0 with the tables on S3
 
 1 x m5.xlarge primary + N x m5.2xlarge core nodes, W = 4N workers (1 core, 4 GB each). Phase 2 runs on EMR from the
 uploaded Phase 0 tables and T_pi and writes the unit view to S3; Stage 3b trains on it (10 epochs, seeds 0-2); the
@@ -84,7 +84,9 @@ units are read cold by W Spark readers (3 runs).
 | `e2e/counts_local_nk.jsonl`, `upload_check.jsonl`, `logs/smoke-nk.log` | The 22 uploaded inputs: same files and sizes on S3 as locally, and Spark on EMR counts the same rows |
 | `papers100M/N4/`, `papers100M/N8/` | ogbn-papers100M on 4 and 8 core nodes: Phase 2 (`p100m_phase2.jsonl`, one run), cold reads of the whole view (`p100m_read.jsonl`, 3 runs), Stage 3b with the macro-graph cap of 1,000 super-nodes per unit (`p100m_train.jsonl`, seeds 0-2), S3 sizes, and the YARN container-log scans (no OOM, lost executor or failed task) |
 | `papers100M/label_breakdown.jsonl` | Training labels per unit and accuracy by label count (`experiments/aws/label_breakdown.py`), from the per-unit records in `papers100M/units/` (papers100M N = 4 and ogbn-products, seed 0) |
-| `papers100M/s3b_check.jsonl` | ogbn-products Stage 3b with and without the macro-graph cap: identical units and accuracy (its 633 super-nodes are below the cap) |
+| `papers100M/counts_local_p100m.jsonl`, `upload_check.jsonl` | The 4 uploaded ogbn-papers100M inputs: the row counts Spark on EMR must find (the `smoke-p100m` logs), and the same files and sizes on S3 as locally |
+| `papers100M/s3b_check.jsonl` | ogbn-products Stage 3b with and without the macro-graph cap and the lean path (`experiments/aws/check_s3b_same.py`): identical units and accuracy (its 633 super-nodes are below the cap) |
+| `papers100M/p2_check.jsonl`, `macro_check.jsonl` | The code of the papers100M runs (no broadcast hints in the halo cap and the macro-graph) writes the same Phase 2 tables and macro-graph on ogbn-products as the code of the other runs (`check_p2_same.py`, `check_macro_nobcast.py`) |
 | `expA_and_W_sweep/expB_train.jsonl`, `node_scaling/nodes_train.jsonl` | EARLIER partition (leidenalg): four workers on 4 nodes vs on one node, for the one sentence that compares them |
 | `*/logs/`, `*/SUMMARY.md` | Step logs, and the tables as first summarized |
 
@@ -99,13 +101,13 @@ rows 1-8, all read in full with 20 readers. Also the row-group sizes. `layout_ch
 Full-graph GraphSAGE link prediction, 3 seeds x {Reddit, ogbn-products}, with the same test links and settings as the
 halo rows. `lp_m0/README.md` has the details.
 
-## backbones: GraphSAGE, GCN and GATv2 on one stored view (Table 8)
+## backbones: GraphSAGE, GCN and GATv2 on one stored view (Table 6)
 
 Each backbone trained by Stage 3b alone on the stored Phase 2 view of Table 4 row 5 (C_max = 10,000), against the
 same layers on the full graph, 3 graphs x 3 seeds on one 24 GB GPU; OOM where the card fills. `backbones/README.md`
 has the setup and the table.
 
-## cmax_sweep: C_max = 5,000 to 40,000 on ogbn-products (Table 9)
+## cmax_sweep: C_max = 5,000 to 40,000 on ogbn-products (Table 7)
 
 Table 4 row 5 at C_max = 5,000, 20,000 and 40,000 (Phases 1-2 rerun): units, stored MV_unit, cold read, Stage 3,
 peak GPU and accuracy; the 10,000 row is Table 4's view. `cmax_sweep/README.md` has the setup and the table.

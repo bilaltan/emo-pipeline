@@ -175,9 +175,11 @@ def run_phase2(spark, sc, datasets, algorithms, use_global_mapping, min_size,
                                     Window.partitionBy('src_comm').orderBy(F.desc('count'), 'dst')))
                                 .filter(F.col('_r') > F.col('_m'))
                                 .select(F.col('dst').alias('id'), F.col('src_comm').alias('community_id')).cache())
-                        halo_nodes = halo_nodes.join(F.broadcast(drop), ['id', 'community_id'], 'left_anti')
-                        edges_part = edges_part.join(F.broadcast(drop.withColumnRenamed('id', 'dst')),
-                                                     ['dst', 'community_id'], 'left_anti')
+                        # no broadcast hint: drop has one row per cut (halo vertex, unit) pair, past the driver's
+                        # 1 GB result limit on papers100M; Spark still broadcasts it when small
+                        halo_nodes = halo_nodes.join(drop, ['id', 'community_id'], 'left_anti')
+                        edges_part = edges_part.join(drop.withColumnRenamed('id', 'dst'), ['dst', 'community_id'],
+                                                     'left_anti')
                         print(f"  Halo capped at min(members, {halo_cap:,} - members): {len(over):,} units above it")
                 # is_member separates a community's own vertices from the 1-hop halo
                 # pulled in from neighbours. Without it a halo vertex is

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Recompute every result number of the paper (abstract, introduction, Section 3's one measured ratio, and all of
-Section 4: setup, Tables 2-9, Figure 2 and the text) from the files in results/ and compare it with the paper.
+Section 4: setup, Tables 2-8, Figure 2 and the text) from the files in results/ and compare it with the paper.
 
     python verify_numbers.py            (Python 3.8+, standard library only)
     python verify_numbers.py --files    (also list the result files the checks read, and those they do not)
@@ -9,7 +9,7 @@ Each line prints OK or DIFF, the paper's value and the value recomputed from the
 seeds of a cell, +- is the sample standard deviation (n - 1).
 
 Phase 1 is NetworKit's ParallelLeiden; every run of a graph reuses one T_pi (ParallelLeiden is multi-threaded and not
-reproducible run to run). Full-graph baselines (Table 4 rows 1-2, Table 8's full-graph columns) do not use Phase 1.
+reproducible run to run). Full-graph baselines (Table 4 rows 1-2, Table 6's full-graph columns) do not use Phase 1.
 """
 import collections
 import csv
@@ -137,8 +137,8 @@ eb = {k: st.mean(r["bytes"] for v in er.values() for r in v if str(r["row"]) == 
 check("storage inflation, nearly 3x (local cost-model read; on EMR)", "2.7x",
       f"{st.mean(rb['4']) / st.mean(rb['5']):.1f}x (EMR {eb['4'] / eb['5']:.1f}x)")
 
-# ---------------------------------------------------------------- 4 setup, Table 2
-section("4 setup and Table 2 (datasets and their Phase 1 units at C_max = 10,000, rho = 100)")
+# ---------------------------------------------------------------- 4.1 setup, Table 2
+section("4.1 setup and Table 2 (datasets and their Phase 1 units at C_max = 10,000, rho = 100)")
 t2 = {r["dataset"]: r for r in load(D0, "table2_counts.jsonl")}
 fd = {r["dataset"]: r["feat_dim"] for r in load(D0, "dataset_dims.jsonl")}
 pt = load(PM, "N4", "p100m_train.jsonl")
@@ -189,8 +189,8 @@ check("EMR: cores per worker; workers per node", "1; 4",
       f"{','.join(sorted({str(r['spark_executor_cores']) for v in et.values() for r in v}))}; "
       f"{','.join(sorted({str(wk // n) for wk, n in ((4, 1), (8, 2), (16, 4), (32, 8)) if ('5', wk) in et}))}")
 
-# ---------------------------------------------------------------- 4.1 Table 3
-section("4.1 Table 3 (ogbn-products in full; ogbn-arxiv and Reddit read time)")
+# ---------------------------------------------------------------- 4.2 Table 3
+section("4.2 Table 3 (ogbn-products in full; ogbn-arxiv and Reddit read time)")
 paper_products = {  # layout: write, files (<1 MB), read GB (amplification), read s
     "join": ("12.6 ± 0.4", "400 (244)", "637.3 (291x)", "318.5 ± 4.7"),
     "mv": ("20.1 ± 0.5", "400 (43)", "7.75 (3.5x)", "22.6 ± 0.9"),
@@ -281,7 +281,7 @@ for ds, b in (("ogbn-products", 634), ("ogbn-arxiv", 61), ("reddit", 64)):
     check(f"row 3b {ds}: one row group per file, B files per table", True,
           all(r["files"] == r["row_groups"] == b for (d, l, _), r in rg.items() if l == "hive_coarse" and d == ds))
 
-section("4.1 text")
+section("4.2 text")
 check("join: amplification, GB read, GB needed", "291x, 637.3, 2.2",
       f"{float(csvs[('ogbn-products', 'join')]['amplification']):.0f}x, {float(csvs[('ogbn-products', 'join')]['bytes_gb']):.1f}, {need:.1f}")
 check("join slower than LakeGRL (row 8b)", "39x", f"{m('ogbn-products', 'join') / m('ogbn-products', 'merged_blk'):.0f}x")
@@ -313,8 +313,8 @@ ww = lambda lay: st.mean(w[("ogbn-products", lay)]["write_s"])  # noqa: E731
 check("2 MB floor: Phase 2 write faster than row 7, row 8b write (s)", "25%, 35.4",
       f"{(1 - ww('merged_blk') / ww('merged_rg')) * 100:.0f}%, {ww('merged_blk'):.1f}")
 
-# ---------------------------------------------------------------- 4.2 Table 4
-section("4.2 Table 4 accuracy (%) (rows 1-2 do not use Phase 1)")
+# ---------------------------------------------------------------- 4.3 Table 4
+section("4.3 Table 4 accuracy (%) (rows 1-2 do not use Phase 1)")
 paper_acc = {1: ("64.02 ± 0.25", "95.15 ± 0.08", "73.17 ± 0.14"), 2: ("64.34 ± 0.66", "94.85 ± 0.18", "70.75 ± 0.09"),
              3: ("68.09 ± 0.14", "94.57 ± 0.02", "75.33 ± 0.02"), 4: ("65.14 ± 0.07", "91.42 ± 0.07", "68.89 ± 0.15"),
              5: ("68.22 ± 0.15", "94.71 ± 0.04", "76.20 ± 0.13")}
@@ -323,7 +323,7 @@ for row, vals in paper_acc.items():
         assert len(acc[(ds, row)]) == 3
         check(f"row {row} {ds}", p, ms(acc[(ds, row)], 2))
 
-section("4.2 Table 4 ogbn-products cost")
+section("4.3 Table 4 ogbn-products cost")
 ds = "ogbn-products"
 rf, ru = {}, {}
 for r in load(B, "read_full.jsonl"):
@@ -351,7 +351,7 @@ for row, p in zip(range(1, 6), ("20.9 ± 0.0", "14.2 ± 0.0", "3.1 ± 0.0", "3.9
     v = [x / 1000 for x in gpu[row]]
     check(f"row {row} peak GPU (GB, over seeds)", p, ms(v) if len(v) > 1 else f"{v[0]:.1f} (one measurement)")
 
-section("4.2 text")
+section("4.3 text")
 check("row 5 - row 1 (arxiv, products), row 1 - row 5 (Reddit)", "4.2, 3.0, 0.4",
       f"{mean('ogbn-arxiv', 5) - mean('ogbn-arxiv', 1):.1f}, {mean('ogbn-products', 5) - mean('ogbn-products', 1):.1f}, "
       f"{mean('reddit', 1) - mean('reddit', 5):.1f}")
@@ -387,7 +387,7 @@ check("the reused T_pi: its communities = those of every Table 3-4 run", True,
 check("Phase 1 (ParallelLeiden) on ogbn-products (s), faster than METIS", "~100, 2.6x",
       f"{ph(nk['ogbn-products'], 'phase1'):.1f}, {bt['cluster_gcn'][0]['partition_seconds'] / ph(nk['ogbn-products'], 'phase1'):.1f}x")
 
-# ---------------------------------------------------------------- Figure 2 and 4.3 text
+# ---------------------------------------------------------------- Figure 2 and 4.4 text
 section("Figure 2 (ogbn-products): x = mean load of the method + mean training time at each epoch budget, y = mean test acc")
 EP = (1, 5, 10, 20, 40, 60, 100)
 fr = [r for r in load(CV, "full.jsonl") if r["dataset"] == "ogbn-products" and r["baseline"] == "full_graph_sage"]
@@ -414,8 +414,8 @@ check("text: LakeGRL load (s), reaches the full graph's 73.2% in (s), sooner by"
       f"{ll:.0f}, {lx[first]:.0f}, {fx[100] / lx[first]:.1f}x")
 check("text: LakeGRL final accuracy", "76.2%", f"{ly[100]:.1f}%")
 
-# ---------------------------------------------------------------- 4.4 Table 5 halo
-section("4.4 Table 5 halo sub-table (M0 = full graph, scored on the cross links of the same units)")
+# ---------------------------------------------------------------- 4.5 Table 5 halo
+section("4.5 Table 5 halo sub-table (M0 = full graph, scored on the cross links of the same units)")
 hs = {(r["dataset"], r["halo"]): r for r in hs0}
 ha = {}
 for r in ha0:
@@ -445,7 +445,7 @@ for d, (pa, pm) in (("reddit-lp", ("0.927", "0.725")), ("ogbn-products-lp", ("0.
     check(f"{d} M0 same-unit AUC below both halo rows", True,
           all(st.mean(r["auc_matched_cross"] for r in a) < st.mean(r["auc_matched_cross"] for r in ha[(d, h)]) for h in ("uncapped", "capped")))
 
-section("4.4 text")
+section("4.5 text")
 check("cross links share of test links", "29 to 43%",
       f"{min(a[0]['n_cross'] / a[0]['n_pos'] for a in ha.values()) * 100:.0f} to {max(a[0]['n_cross'] / a[0]['n_pos'] for a in ha.values()) * 100:.0f}%")
 check("Reddit uncapped halo rows / vertices", "10", f"{hs[('reddit-lp', 'uncapped')]['halo_rows'] / g['reddit']['n_nodes']:.0f}")
@@ -464,8 +464,8 @@ check("M0 random (Reddit, products); same-unit (Reddit, products)", "0.927 and 0
       f"{st.mean(r['auc_global_cross'] for r in m0['reddit-lp']):.3f} and {st.mean(r['auc_global_cross'] for r in m0['ogbn-products-lp']):.3f}; "
       f"{st.mean(r['auc_matched_cross'] for r in m0['reddit-lp']):.3f} and {st.mean(r['auc_matched_cross'] for r in m0['ogbn-products-lp']):.3f}")
 
-# ---------------------------------------------------------------- Table 8 backbones
-section("Table 8 backbones (LakeGRL: Stage 3b alone on the row 5 view; full graph: not rerun)")
+# ---------------------------------------------------------------- 4.5 Table 6 backbones
+section("4.5 Table 6 backbones (LakeGRL: Stage 3b alone on the row 5 view; full graph: not rerun)")
 fg_acc, fg_oom = {}, set()
 for r in base:
     if r["baseline"] == "full_graph_sage":
@@ -519,8 +519,8 @@ check("text: GATv2 OOM for all three full-graph baselines", True, all((d, "gatv2
 check("text: LakeGRL GATv2 on arxiv: accuracy, peak GPU (GB)", "68.67, 15.6",
       f"{bbm[('ogbn-arxiv', 'gatv2')]:.2f}, {max(r['peak_gpu_mb'] for r in load(BB, 'gatv2', 'peak.jsonl') if r['label'].startswith('ogbn-arxiv row5')) / 1000:.1f}")
 
-# ---------------------------------------------------------------- Table 9 C_max
-section("Table 9 C_max sweep on ogbn-products (10,000 = Table 4 row 5 view; Stage 3, GPU, acc = Table 8 GraphSAGE)")
+# ---------------------------------------------------------------- 4.6 Table 7 C_max
+section("4.6 Table 7 C_max sweep on ogbn-products (10,000 = Table 4 row 5 view; Stage 3, GPU, acc = Table 6 GraphSAGE)")
 sto9 = {r["tag"]: r for r in load(CM, "storage.jsonl")}
 sage = [r for r in load(BB, "sage", "pipeline.jsonl") if r["dataset"] == "ogbn-products"]
 sage_pk = [r["peak_gpu_mb"] for r in load(BB, "sage", "peak.jsonl") if r["label"].startswith("ogbn-products row5")]
@@ -560,8 +560,8 @@ check("text: view size, cold read (s) ranges", "2.14 to 2.19, 8.3 to 11.1",
 check("text: accuracy from / peak, dip at 20,000", "75.49 / 76.71, yes",
       f"{lo['acc']:.2f} / {max(v['acc'] for v in t9.values()):.2f}, {'yes' if t9[20000]['acc'] < t9[10000]['acc'] else 'no'}")
 
-# ---------------------------------------------------------------- 4.6 EMR: reads on real S3
-section("4.6 reads on real S3 (N = 4 core nodes, 16 readers, 3 cold runs)")
+# ---------------------------------------------------------------- 4.7 EMR: reads on real S3
+section("4.7 reads on real S3 (N = 4 core nodes, 16 readers, 3 cold runs)")
 for lay in ("join", "mv", "hive", "merged_rg", "merged_blk"):
     v = ea[lay]
     assert len(v) == 3 and {r["procs"] for r in v} == {16}
@@ -582,8 +582,8 @@ check("Liquid reader memory, > 7 GB per reader", ">7", "no record (readers' memo
 cl, up_ = load(E2, "counts_local_nk.jsonl"), load(E2, "upload_check.jsonl")
 check("uploaded inputs: counted locally / same files and sizes on S3", "22 / 22", f"{len(cl)} / {sum(r['ok'] for r in up_)}")
 
-# ---------------------------------------------------------------- 4.6 Table 7, products and papers100M
-section("4.6 Table 7: Phase 2, cold read, Stage 3b (10 epochs) on N core nodes, W = 4N")
+# ---------------------------------------------------------------- 4.7 Table 8, products and papers100M
+section("4.7 Table 8: Phase 2, cold read, Stage 3b (10 epochs) on N core nodes, W = 4N")
 paper_e = {4: ("489.0 ± 11.2", "54.7 ± 4.7", "687.7 ± 5.2"), 8: ("302.2 ± 4.9", "26.9 ± 2.8", "365.0 ± 1.4"),
            16: ("205.3 ± 1.4", "15.9 ± 1.6", "204.7 ± 0.4"), 32: ("169.0 ± 4.8", "7.4 ± 0.6", "139.4 ± 2.5")}
 for wk, (pp2, prd, ps3) in paper_e.items():
@@ -611,7 +611,7 @@ for n, (pp2, prd, ps3) in (("N4", ("5,230.7", "513.3 ± 9.6", "3,658.4 ± 7.0"))
 check("papers100M: the cold reads of N = 4 and 8 return the same rows (check_md5)", True,
       len({r["check_md5"] for n in ("N4", "N8") for r in pm_[n][1]}) == 1)
 
-section("4.6 text: end-to-end scaling (ogbn-products)")
+section("4.7 text: end-to-end scaling (ogbn-products)")
 tot = {wk: sum(v) for wk, v in e2e.items()}
 rt = {wk: sum(round(v, 1) for v in e2e[wk]) for wk in e2e}   # the sum of the table's rounded cells
 check("1 -> 4 nodes: end-to-end (s)", "1,231.4 -> 425.9", (f"{tot[4]:,.1f} -> {tot[16]:.1f}", f"{rt[4]:,.1f} -> {rt[16]:.1f}"))
@@ -630,7 +630,7 @@ old1 = [ph(r, "phase3b") for r in load(W, "node_scaling", "nodes_train.jsonl") i
 check("one node vs the same 4 workers on 4 nodes: training slower by (EARLIER partition, leidenalg; one run on 4 nodes)",
       "6%", f"{(st.mean(old1) / st.mean(old4) - 1) * 100:.0f}%")
 
-section("4.6 text: ogbn-papers100M")
+section("4.7 text: ogbn-papers100M")
 pn = {n: (ph(pm_[n][0][0], "phase2"), st.mean(r["wall_s"] for r in pm_[n][1]), st.mean(ph(r, "phase3b") for r in pm_[n][2])) for n in pm_}
 check("more edges than ogbn-products", "26.1x", f"{gn['ogbn-papers100M'][1] / gn['ogbn-products'][1]:.1f}x")
 check("Phase 2 on 4 nodes (s)", "5,230.7", f"{pn['N4'][0]:,.1f}")
@@ -655,7 +655,7 @@ print(f"     (over all major units, with or without training labels: {lb['ogbn-p
       f"{lb['ogbn-products']['train_labels_per_major_unit_median']:.0f}; units without training labels: "
       f"{lb['ogbn-papers100M']['units_without_train_labels']:,} of {lb['ogbn-papers100M']['major_units']:,} on papers100M)")
 
-section("4.6 limitations: Phase 1 with ParallelLeiden")
+section("4.7 limitations: Phase 1 with ParallelLeiden")
 pp = {r["run"].split()[0]: r for r in load(P1, "papers100M_phase1.jsonl")}
 check("Phase 1: ogbn-products (s), ogbn-papers100M (h)", "~100, 1.74",
       f"{ph(nk['ogbn-products'], 'phase1'):.1f}, {pp['nk_leiden']['phase1_s'] / 3600:.2f}")

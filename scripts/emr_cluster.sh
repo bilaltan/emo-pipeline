@@ -3,7 +3,7 @@
 #  Create, resize or terminate the EMR cluster from a machine with the AWS CLI. Creating the cluster starts billing.
 #
 #    KEY=<ec2 key pair> SUBNET=<subnet id> scripts/emr_cluster.sh create [workers]   -> prints the cluster id
-#    scripts/emr_cluster.sh step <cluster id> <smoke|expA|expB-read|expB-train|nodes> [N]
+#    scripts/emr_cluster.sh step <cluster id> <smoke|expA|expB-read|expB-train|nodes> [ARG ...]
 #    scripts/emr_cluster.sh resize <cluster id> <workers>
 #    scripts/emr_cluster.sh terminate <cluster id>
 #
@@ -24,6 +24,7 @@ BUCKET=${BUCKET:-us-east-1-s3-gnn}
 REGION=${REGION:-us-east-1}
 MASTER_TYPE=${MASTER_TYPE:-$TYPE}
 IDLE=${IDLE:-3600}                   # idle auto-termination, seconds
+EBS_GB=${EBS_GB:-}                   # core-node disk (one gp2 volume of EBS_GB GB) instead of EMR's default
 CONFIGS=${CONFIGS:-'[{"Classification":"delta-defaults","Properties":{"delta.enabled":"true"}},
                      {"Classification":"spark","Properties":{"maximizeResourceAllocation":"false"}}]'}
 
@@ -34,19 +35,21 @@ create)
     # KEY (SSH) and SUBNET are optional: without them the default VPC, and the work runs as steps (below)
     EA=$(echo "${KEY:+KeyName=$KEY,}${SUBNET:+SubnetId=$SUBNET}" | sed 's/,$//')
     EC2=(); [ -z "$EA" ] || EC2=(--ec2-attributes "$EA")
+    EBS=""; [ -z "$EBS_GB" ] || EBS=",EbsConfiguration={EbsBlockDeviceConfigs=[{VolumeSpecification={VolumeType=gp2,SizeInGB=$EBS_GB},VolumesPerInstance=1}]}"
     aws emr create-cluster --region "$REGION" --name "lakegrl-$(date +%m%d-%H%M)" --release-label "$RELEASE" \
         --applications Name=Hadoop Name=Spark \
         --instance-groups "InstanceGroupType=MASTER,InstanceCount=1,InstanceType=$MASTER_TYPE" \
-                          "InstanceGroupType=CORE,InstanceCount=$W,InstanceType=$TYPE" \
+                          "InstanceGroupType=CORE,InstanceCount=$W,InstanceType=$TYPE$EBS" \
         --configurations "$CONFIGS" "${BA[@]}" "${EC2[@]}" \
         --use-default-roles --log-uri "s3://$BUCKET/emr-logs/" \
         --auto-termination-policy IdleTimeout=$IDLE --query ClusterId --output text
     ;;
 step)
     # runs experiments/aws/run.sh <what> [arg] on the primary as an EMR step (no SSH); prints the step id
-    C=${2:?cluster id}; WHAT=${3:?smoke|expA|expB-read|expB-train|nodes}; ARG=${4:+,$4}
+    C=${2:?cluster id}; WHAT=${3:?smoke|expA|expB-read|expB-train|nodes}; shift 3
+    A=$(IFS=,; echo "$*"); ARG=${A:+,$A}   # every further argument reaches run.sh
     aws emr add-steps --region "$REGION" --cluster-id "$C" --query 'StepIds[0]' --output text --steps \
-        "Type=CUSTOM_JAR,Name=lakegrl-$WHAT${4:-},ActionOnFailure=CONTINUE,Jar=command-runner.jar,Args=[bash,/opt/lakegrl/lakegrl-code/experiments/aws/run.sh,$WHAT$ARG]"
+        "Type=CUSTOM_JAR,Name=lakegrl-$WHAT${A//,/-},ActionOnFailure=CONTINUE,Jar=command-runner.jar,Args=[bash,/opt/lakegrl/lakegrl-code/experiments/aws/run.sh,$WHAT$ARG]"
     ;;
 status)
     C=${2:?cluster id}

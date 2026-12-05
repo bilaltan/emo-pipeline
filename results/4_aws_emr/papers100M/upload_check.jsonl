@@ -1,0 +1,4 @@
+{"table": "store/ogbn-papers100M/nodes", "version": 0, "files": 438, "gb": 57.349, "log_files": 1, "ok": true, "missing_or_size_differs": []}
+{"table": "store/ogbn-papers100M/edges", "version": 0, "files": 156, "gb": 20.273, "log_files": 1, "ok": true, "missing_or_size_differs": []}
+{"table": "store/ogbn-papers100M/masks", "version": 0, "files": 64, "gb": 0.449, "log_files": 1, "ok": true, "missing_or_size_differs": []}
+{"table": "store/ogbn-papers100M/communities/nk_leiden_c10000", "version": 0, "files": 64, "gb": 0.659, "log_files": 1, "ok": true, "missing_or_size_differs": []}

@@ -6,6 +6,8 @@
 #   bash experiments/aws/upload.sh code      # after the commit: git archive + Table B work files
 #   bash experiments/aws/upload.sh tables-nk # end-to-end run: ParallelLeiden inputs, ~15 GB,
 #                                            # to $P/nk = a mirror of ~/lakegrl (Phase 2 runs on EMR)
+#   bash experiments/aws/upload.sh tables-p100m # ogbn-papers100M Phase 2 on EMR: Phase 0 tables +
+#                                            # the ParallelLeiden T_pi, ~79 GB, from P100M (the local root) to $P/p100m
 # Hadoop's hidden .crc sidecars (one per Parquet file, 58,373 in row 3 alone) stay local; _delta_log goes up whole.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -38,13 +40,18 @@ tables-nk)
     for t in nodes edges masks link_split communities/nk_leiden_c10000; do
         up "$L/store_nk/ogbn-products-lp/$t" "$PN/store_nk/ogbn-products-lp/$t"; done
     ;;
+tables-p100m)
+    aws configure set default.s3.max_concurrent_requests 100
+    for t in nodes edges masks communities/nk_leiden_c10000; do
+        up "${P100M:-/mnt/d/lakegrl_papers100M}/store/ogbn-papers100M/$t" "$P/p100m/store/ogbn-papers100M/$t"; done
+    ;;
 code)
     [ -z "$(git -c core.autocrlf=true status --porcelain --untracked-files=no)" ] || { echo "commit first"; exit 1; }
     T=$(mktemp -d)
     git archive --format=tar -o "$T/lakegrl-code.tar" HEAD
     git rev-parse --short HEAD > "$T/GIT"
     tar -rf "$T/lakegrl-code.tar" results/tableB/work/ogbn-products_row4.json results/tableB/work/ogbn-products_row5.json \
-        results/aws/counts_local.jsonl results/aws/e2e/counts_local_nk.jsonl
+        results/aws/counts_local.jsonl results/aws/e2e/counts_local_nk.jsonl results/aws/p100m/counts_local_p100m.jsonl
     tar -rf "$T/lakegrl-code.tar" -C "$T" GIT
     gzip "$T/lakegrl-code.tar"
     aws s3 cp --only-show-errors "$T/lakegrl-code.tar.gz" "$P/code/lakegrl-code.tar.gz"

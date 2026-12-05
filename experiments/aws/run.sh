@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AWS validation, Section 4.4, on the EMR primary after the bootstrap (experiments/aws/README.md):
+# AWS validation, Section 4.7, on the EMR primary after the bootstrap (experiments/aws/README.md):
 #   bash experiments/aws/run.sh smoke|expA|expB-read|expB-train|save|nodes N|smoke-nk|e2e N|expA-nk|lp-p2 N
 # smoke   : Spark's Delta reader counts every uploaded table (= local counts); one row 8b read with 16 Spark readers
 # expA    : Table A rows 8b, 2 MV, 3 partitionBy, 1 join with 16 readers (4 per core node), 5 Liquid with 3 readers on
@@ -18,9 +18,19 @@
 #           Row 5 (LakeGRL): Phase 2 + Stage 3b for seeds 0-2 (3 Phase 2 times); row 4 (id mod n): Phase 2 +
 #           Stage 3b seed 0, Stage 3b alone seeds 1-2. After each row's seed 0 its units are read cold by W Spark
 #           readers, 3 runs.
-# expA-nk : Table 6 on the new partition (Table 3's tables): rows 8b, 7, 2, 3, 1 with 16 readers, 5 Liquid with 3
+# expA-nk : reads on real S3 of Table 3's tables (new partition): rows 8b, 7, 2, 3, 1 with 16 readers, 5 Liquid with 3
 #           readers on every 10th work item, 3 cold runs each, coalesced schedule
 # lp-p2 N : Table 5's Phase 2 on EMR: ogbn-products-lp (the held-out links) from its uploaded T_pi, W = 4N
+# ogbn-papers100M on EMR, inputs under $P/p100m (experiments/aws/upload.sh tables-p100m: Phase 0 tables + the
+# ParallelLeiden T_pi of Phase 1 on one 64-core node). Output: results/aws/p100m/.
+# Node counts other than 4 (smoke-p100m N, p100m-p2 N, p100m-p3 S N, p100m-read N) write to results/aws/p100m/N<N>/.
+# smoke-p100m: Spark's Delta reader counts the 4 inputs on YARN (= counts_local_p100m.jsonl, the local Delta logs' stats)
+# p100m-p2 N : Phase 2 alone (--stop-after 2) with Table B row 5's flags and the macro-graph (--p2-macro, as the
+#              products run's Phase 2) on N core nodes, W = 4N workers as the products run, 2,000 shuffle partitions
+#              (--cores 1000); then the size of every table on S3
+# p100m-p3 S [N]: Stage 3b alone on the stored view, seed S, 10 epochs, W = 4N workers (N = 4 by default),
+#              macro-graph cap 1,000 (run_local_pipeline.py --macro-cap); its units' results to units_seedS.parquet
+# p100m-read N: the bins of the p100m-p3 runs read cold by W = 4N Spark readers, 3 runs
 # Every read counts GETs and bytes in the reader (--emu count / --s3-emu count), as Table A. Output: results/aws/.
 set -eo pipefail
 cd "$(dirname "$0")/../.."
@@ -29,17 +39,22 @@ export SPARK_HOME=/usr/lib/spark PYSPARK_PYTHON=/usr/bin/python3.11 PYSPARK_DRIV
 export PYTHONPATH=$PWD:$SPARK_HOME/python:$(ls $SPARK_HOME/python/lib/py4j-*-src.zip | head -1)   # EMR also has py4j-src.zip
 export LAKEGRL_GIT=$(cat GIT 2>/dev/null) PYTHONUNBUFFERED=1 OUTDATED_IGNORE=1
 O=results/aws; [ "${1:-}" = nodes ] && O=results/aws/nodes   # its own folder, apart from the Exp. A / B files
-case "${1:-}" in smoke-nk|e2e|expA-nk|lp-p2) O=results/aws/e2e ;; esac
+case "${1:-}" in smoke-nk|e2e|expA-nk|lp-p2) O=results/aws/e2e ;; smoke-p100m|p100m-p2|p100m-p3|p100m-read) O=results/aws/p100m ;; esac
+case "${1:-}" in smoke-p100m|p100m-p2|p100m-read) n=${2:-4} ;; p100m-p3) n=${3:-4} ;; *) n=4 ;; esac
+[[ "${1:-}" == *p100m* && "$n" != 4 ]] && O=$O/N$n   # other node counts in their own folder: the N = 4 records stay
 mkdir -p $O/logs
 exec > >(tee -a "$O/logs/${1:-none}${2:-}.log") 2>&1
 trap 'aws s3 sync --only-show-errors $O $P/$O' EXIT   # results and logs reach S3 even if a step fails
 echo "== $(date -u +%FT%TZ) $1 (code $LAKEGRL_GIT)"
 PY=/usr/bin/python3.11
-MAP="--map ${LOCAL_ROOT:?set LOCAL_ROOT to the table root the tables were written under}=$P"   # recorded paths -> S3
+case "${1:-}" in smoke|expA|expB-read|nodes|expA-nk)   # only these read table paths recorded on the local machine
+    : "${LOCAL_ROOT:?set LOCAL_ROOT to the table root the tables were written under}" ;; esac
+MAP="--map ${LOCAL_ROOT:-}=$P"   # recorded paths -> S3
 READ_A="$PY experiments/tableA/read_layouts.py --dataset ogbn-products --out-dir $P/tableA/rleiden_c10000_v2
         --coalesce-minor --plan-from merged_blk --emu count $MAP"
 declare -A ROW=([5]="--unit-split leiden" [4]="--unit-split idmod")
 PN=$P/nk; ST=$PN/store_nk   # end-to-end run: the S3 mirror of ~/lakegrl
+PP=$P/p100m                  # ogbn-papers100M
 
 case "${1:-}" in
 smoke)
@@ -114,9 +129,39 @@ lp-p2)
         --stop-after 2 --tiny-comm misc --unit-split leiden --c-max 10000 --reuse-phase1 --store $ST \
         --executors $W --driver-mem 10g --json-out $O/lp_phase2.jsonl
     ;;
+smoke-p100m)
+    yarn node -list -showDetails
+    $PY experiments/aws/check_upload.py --set p100m --root $PP --spark yarn --expect results/aws/p100m/counts_local_p100m.jsonl
+    ;;
+p100m-p2)
+    N=${2:?core nodes}; W=$((4 * N))
+    yarn node -list
+    $PY scripts/run_local_pipeline.py --dataset ogbn-papers100M --alg nk_leiden --unit-split leiden --tiny-comm drop \
+        --c-max 10000 --p2-layout hive_merged --p2-rg-floor-mb 2 --p2-one-file --reuse-phase1 --stop-after 2 --p2-macro \
+        --store $PP/store --executors $W --cores 1000 --driver-mem 10g --json-out $O/p100m_phase2.jsonl
+    for d in $(aws s3 ls $PP/store/ogbn-papers100M/ | awk '{print $2}'); do   # one tag per table under this prefix
+        echo "$d $(aws s3 ls --recursive --summarize $PP/store/ogbn-papers100M/$d | tail -2 | awk '{print $3}' | paste -sd' ')"
+    done | tee $O/p100m_s3_size.txt   # table, objects, bytes (incl. _delta_log)
+    ;;
+p100m-p3)
+    S=${2:?seed}; N=${3:-4}; W=$((4 * N)); mkdir -p $O/work
+    yarn node -list
+    echo "== $(date -u +%FT%TZ) Stage 3b seed $S W=$W"
+    $PY scripts/run_local_pipeline.py --dataset ogbn-papers100M --alg nk_leiden --unit-split leiden --tiny-comm drop \
+        --c-max 10000 --p2-layout hive_merged --p2-rg-floor-mb 2 --p2-one-file --stage3-only --store $PP/store \
+        --executors $W --cores 1000 --epochs ${EPOCHS:-10} --s3-emu count --seed $S --driver-mem 10g \
+        --work-out $O/work/ogbn-papers100M_row5.json --json-out $O/p100m_train.jsonl
+    cp data/.emr_work/gnn-bench-checkpoint/phase3b/run-all/ogbn-papers100M_nk_leiden_sage_macro.parquet \
+        $O/units_seed$S.parquet   # per unit: accuracy, times, reads, the worker's peak RSS
+    ;;
+p100m-read)
+    N=${2:?core nodes}; W=$((4 * N))
+    $PY experiments/tableB/read_units.py --work $O/work/ogbn-papers100M_row5.json --row 5 --dataset ogbn-papers100M \
+        --runs 3 --spark $W --emu count --out $O/p100m_read.jsonl
+    ;;
 save)
     ;;   # the EXIT trap syncs
 *)
-    sed -n 2,27p "$0"; exit 1 ;;
+    sed -n 2,33p "$0"; exit 1 ;;
 esac
 echo "== $(date -u +%FT%TZ) $1 done"

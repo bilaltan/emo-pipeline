@@ -92,6 +92,81 @@ def _sorted_keys(mapping):
         _LOOKUP_CACHE[key] = hit
     return hit
 
+_MACRO_CACHE = {}
+
+
+def _edge_arrays(edges):
+    """(src, dst) int64 arrays of the macro-graph edges: an (E, 2) array (utils.macro_graph.load_macro) or a list of
+    pairs (_build_macro)."""
+    e = np.asarray(edges, dtype=np.int64).reshape(-1, 2)
+    return e[:, 0], e[:, 1]
+
+
+def _cap_supers(sids, counts, cap):
+    """The macro-graph cap: the `cap` super-node ids with the most edges (counts), ties to the
+    lower community id (super id -1000 - c), as the halo cap ranks halo vertices."""
+    sids, counts = np.asarray(sids, np.int64), np.asarray(counts, np.int64)
+    return sids[np.lexsort((-1000 - sids, -counts))[:cap]]
+
+
+def _macro_csr(url):
+    """The stored macro-graph edges (p2_macro_edges: one file sorted by src, utils.macro_graph.write_macro), read once
+    per worker process: super-node rows as CSR (sorted super ids, offsets, neighbour super ids as int32) and the edges
+    touching minor nodes. Replaces the broadcast adjacency dict, 77M edges on papers100M (GBs of Python lists in
+    every worker); the rows stream in, so the read holds one batch beyond the int32 neighbour array."""
+    hit = _MACRO_CACHE.get(url)
+    if hit is None:
+        import pyarrow.parquet as pq
+        from pipeline.utils.store_io import snapshot
+        fs, files, _ = snapshot(url)
+        pfs = [pq.ParquetFile(fs.open_input_file(f)) for f in files]
+        nbr = np.empty(sum(p.metadata.num_rows for p in pfs), np.int32)
+        k, sid, cnt, ms, md = 0, [], [], [], []
+        for p in pfs:
+            for b in p.iter_batches(batch_size=1 << 20, columns=['src', 'dst']):
+                s, d = b.column(0).to_numpy(), b.column(1).to_numpy()
+                ss = (s < 0) & (d < 0)
+                ms.append(s[~ss]), md.append(d[~ss])
+                s, d = s[ss], d[ss]
+                if not len(s):
+                    continue
+                assert (np.diff(s) >= 0).all() and (not sid or s[0] >= sid[-1]), "p2_macro_edges is not sorted by src"
+                u, c = np.unique(s, return_counts=True)
+                if sid and u[0] == sid[-1]:
+                    cnt[-1] += int(c[0])
+                    u, c = u[1:], c[1:]
+                sid += u.tolist()
+                cnt += c.tolist()
+                nbr[k:k + len(d)] = d
+                k += len(d)
+        hit = (np.asarray(sid, np.int64), np.concatenate([[0], np.cumsum(cnt, dtype=np.int64)]), nbr[:k],
+               np.concatenate(ms).astype(np.int64) if ms else np.zeros(0, np.int64),
+               np.concatenate(md).astype(np.int64) if md else np.zeros(0, np.int64))
+        _MACRO_CACHE.clear()
+        _MACRO_CACHE[url] = hit
+    return hit
+
+
+def _meta_edges(csr, supers, minors):
+    """The macro-graph edges with both ends in a unit's context (its super-node ids and minor node ids), from
+    _macro_csr: the edges the per-node loop over the broadcast adjacency collected, in another order."""
+    sid, off, nbr, ms, md = csr
+    supers, minors = np.asarray(supers, np.int64), np.asarray(minors, np.int64)
+    out_s, out_d = [np.zeros(0, np.int64)], [np.zeros(0, np.int64)]
+    if len(sid) and len(supers):
+        p = np.searchsorted(sid, supers).clip(0, len(sid) - 1)
+        p = p[sid[p] == supers]
+        lens = off[p + 1] - off[p]
+        idx = np.repeat(off[p] - np.cumsum(lens) + lens, lens) + np.arange(int(lens.sum()))   # the rows, concatenated
+        s, d = np.repeat(sid[p], lens), nbr[idx].astype(np.int64)
+        keep = np.isin(d, supers)
+        out_s.append(s[keep]), out_d.append(d[keep])
+    ctx = np.concatenate([supers, minors])
+    keep = np.isin(ms, ctx) & np.isin(md, ctx)
+    out_s.append(ms[keep]), out_d.append(md[keep])
+    return np.concatenate(out_s), np.concatenate(out_d)
+
+
 def _get_dataset(url):
     if url not in _DS_CACHE:
         from pipeline.utils.partition_layout import open_dataset
@@ -202,6 +277,7 @@ def _load_unit_edges(edges_url, comm_ids, block=None, n_blocks=1, layout=None, n
 
 
 def _train_minor_global_caan(dataset, gcn_cfg, dataset_cfg, caan_components, model_type, task_type='node_classification',
+                              macro_cap=0,
                               device='cpu'):
     import os, time
     import numpy as np
@@ -215,11 +291,18 @@ def _train_minor_global_caan(dataset, gcn_cfg, dataset_cfg, caan_components, mod
     minor_nodes_dict = caan_components['minor_nodes_dict']
     caan_edges = caan_components['caan_edges']
     
-    super_ids = [-1000 - cid for cid in super_nodes_dict.keys()]
+    super_keys = list(super_nodes_dict.keys())
     minor_ids = list(minor_nodes_dict.keys())
-    
+
     if len(minor_ids) == 0:
         return None
+    e_src, e_dst = _edge_arrays(caan_edges)
+    if macro_cap and len(super_keys) > macro_cap:
+        # macro-graph cap: the macro_cap super-nodes with the most edges to minor nodes
+        sup_end = np.where(e_src < 0, e_src, e_dst)[(e_src < 0) != (e_dst < 0)]
+        keep = set((-1000 - _cap_supers(*np.unique(sup_end, return_counts=True), macro_cap)).tolist())
+        super_keys = [c for c in super_keys if c in keep]
+    super_ids = [-1000 - cid for cid in super_keys]
         
     cfg = dataset_cfg.get(dataset)
     if cfg is None:
@@ -239,7 +322,7 @@ def _train_minor_global_caan(dataset, gcn_cfg, dataset_cfg, caan_components, mod
     torch.manual_seed(int(gcn_cfg.get('seed', 42)))
     weight_decay = float(gcn_cfg.get('weight_decay', 5e-4))
 
-    super_feats = [super_nodes_dict[cid] for cid in super_nodes_dict.keys()]
+    super_feats = [super_nodes_dict[cid] for cid in super_keys]
     minor_feats = [minor_nodes_dict[nid]['features'] for nid in minor_ids]
     
     if len(super_feats) > 0:
@@ -278,18 +361,18 @@ def _train_minor_global_caan(dataset, gcn_cfg, dataset_cfg, caan_components, mod
         node_map[nid] = idx
         idx += 1
         
-    # Map caan_edges
-    src_l = []
-    dst_l = []
-    for u, v in caan_edges:
-        u_idx = node_map.get(u)
-        v_idx = node_map.get(v)
-        if u_idx is not None and v_idx is not None:
-            src_l.append(u_idx)
-            dst_l.append(v_idx)
-            
-    src_l = np.array(src_l, dtype=np.int64)
-    dst_l = np.array(dst_l, dtype=np.int64)
+    # caan_edges to node_map's indices, vectorised (the per-edge loop over Python tuples: GBs and minutes on
+    # papers100M's 77M edges); the edges in their order, both ends in node_map
+    all_ids = np.asarray(super_ids + minor_ids, dtype=np.int64)
+    order = np.argsort(all_ids, kind='stable')
+    sorted_ids = all_ids[order]
+
+    def _to_idx(x):
+        p = np.searchsorted(sorted_ids, x).clip(0, len(sorted_ids) - 1)
+        return np.where(sorted_ids[p] == x, order[p], -1)
+    src_l, dst_l = _to_idx(e_src), _to_idx(e_dst)
+    ok = (src_l >= 0) & (dst_l >= 0)
+    src_l, dst_l = src_l[ok], dst_l[ok]
     
     if len(src_l) > 0:
         edges_stacked = np.stack([src_l, dst_l], axis=1)
@@ -667,8 +750,11 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
                   minor_labels_arr_bc, minor_splits_arr_bc, minor_ids_arr_bc,
                   caan_adj_bc, node_to_comm_bc, major_comms_bc,
                   base_weights_bc=None, base_embeddings_bc=None, base_node_map_bc=None,
-                  p2_nodes_url=None, p2_edges_url=None, p2_layout=None, device='cpu'):
-    def _train_gnn_community_caan_single(pdf, comm_edges_pdf):
+                  p2_nodes_url=None, p2_edges_url=None, p2_layout=None, device='cpu',
+                  macro_edges_url=None, macro_cap=0):
+    # macro_edges_url: each worker reads the stored macro-graph edges itself (_macro_csr) instead of caan_adj_bc;
+    # halo_home: the unit's halo rows' home communities (ids sorted, homes), instead of node_to_comm_bc
+    def _train_gnn_community_caan_single(pdf, comm_edges_pdf, halo_home=None):
         import os, time, subprocess, sys, resource
         import numpy as np
         import pandas as pd
@@ -838,11 +924,20 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
             # a neighbour in another MAJOR community collapses to that
             # community's super-node id, everything else keeps its own id.
             _nbr = exploded['neighbors'].values.astype(np.int64)
-            _lut = _comm_lookup(node_to_comm)
-            _in_range = (_nbr >= 0) & (_nbr < len(_lut))
             _wc = np.full(len(_nbr), -1, dtype=np.int64)
-            if len(_lut) > 0:
-                _wc[_in_range] = _lut[_nbr[_in_range]]
+            if halo_home is not None:
+                # a far end is one of the unit's halo rows (Phase 2); members stay -1 here, as their own
+                # community below: neither collapses
+                _hid, _hc = halo_home
+                if len(_hid) > 0:
+                    _p = np.searchsorted(_hid, _nbr).clip(0, len(_hid) - 1)
+                    _f = _hid[_p] == _nbr
+                    _wc[_f] = _hc[_p[_f]]
+            else:
+                _lut = _comm_lookup(node_to_comm)
+                _in_range = (_nbr >= 0) & (_nbr < len(_lut))
+                if len(_lut) > 0:
+                    _wc[_in_range] = _lut[_nbr[_in_range]]
             _major_arr = _sorted_keys({c: 1 for c in major_comms}) if major_comms \
                 else np.zeros(0, dtype=np.int64)
             _collapse = (_wc != comm_id) & (_wc >= 0) & np.isin(_wc, _major_arr)
@@ -859,7 +954,16 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
                 if len(_u) > 0 and len(local_ids) > 0:
                     _u = _u[~np.isin(_u, np.asarray(local_ids, dtype=np.int64))]
                 connected_minor_ids.update(int(x) for x in _u)
-                        
+
+        if macro_cap and len(super_ids) > macro_cap:
+            # macro-graph cap: above macro_cap other super-nodes, the unit keeps the macro_cap its
+            # cut edges reach most and the meta-edges among them; its edges to the others drop out with them
+            _hit = exploded['dst_mapped'].values if len(exploded) > 0 else np.zeros(0, np.int64)
+            _keep = np.isin(np.asarray(super_ids, np.int64),
+                            _cap_supers(*np.unique(_hit[_hit < 0], return_counts=True), macro_cap))
+            super_ids = [s for s, k in zip(super_ids, _keep) if k]
+            super_feats = super_feats[_keep]
+
         # 2. Slice minor node arrays using indexed positions (O(1) vector slice)
         minor_ids = list(connected_minor_ids)
         minor_indices = [minor_node_to_idx[nid] for nid in minor_ids]
@@ -915,23 +1019,31 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
         exclude_id = -1000 - comm_id
         valid_nodes_set = set(super_ids).union(set(minor_ids))
 
-        # Meta-edges among super-nodes and minor nodes. Collected into lists and
-        # converted once, rather than appending per edge, so the cost is a single
-        # array build instead of two Python appends per meta-edge.
-        _meta_s, _meta_d = [], []
-        for u in valid_nodes_set:
-            u_idx = node_map.get(u)
-            if u_idx is None:
-                continue
-            for v in caan_adj.get(u, []):
-                if v != exclude_id and v in valid_nodes_set:
-                    v_idx = node_map.get(v)
-                    if v_idx is not None:
-                        _meta_s.append(u_idx)
-                        _meta_d.append(v_idx)
-        if _meta_s:
-            src_l.extend(_meta_s)
-            dst_l.extend(_meta_d)
+        if macro_edges_url and context == 'macro':
+            # the same meta-edges from the worker's copy of the stored macro-graph (np.unique below fixes the order)
+            _ms, _md = _meta_edges(_macro_csr(macro_edges_url), super_ids, minor_ids)
+            if len(_ms):
+                _nm = pd.Series(node_map)
+                src_l = np.concatenate([np.asarray(src_l, np.int64), _nm.loc[_ms].to_numpy(np.int64)])
+                dst_l = np.concatenate([np.asarray(dst_l, np.int64), _nm.loc[_md].to_numpy(np.int64)])
+        else:
+            # Meta-edges among super-nodes and minor nodes. Collected into lists and
+            # converted once, rather than appending per edge, so the cost is a single
+            # array build instead of two Python appends per meta-edge.
+            _meta_s, _meta_d = [], []
+            for u in valid_nodes_set:
+                u_idx = node_map.get(u)
+                if u_idx is None:
+                    continue
+                for v in caan_adj.get(u, []):
+                    if v != exclude_id and v in valid_nodes_set:
+                        v_idx = node_map.get(v)
+                        if v_idx is not None:
+                            _meta_s.append(u_idx)
+                            _meta_d.append(v_idx)
+            if _meta_s:
+                src_l.extend(_meta_s)
+                dst_l.extend(_meta_d)
                     
         src_l = np.array(src_l, dtype=np.int64)
         dst_l = np.array(dst_l, dtype=np.int64)
@@ -1805,7 +1917,7 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
             'peak_mem_mb':   peak_mem / 1e6,
         }])
         
-    def _train_bin(manifest_pdf, load_batch, load_item):
+    def _train_bin(manifest_pdf, load_batch, load_item, halo_home=None):
         # load_batch(comm_ids) -> (nodes_pdf, edges_pdf) for a whole bin;
         # load_item(comm_id, block, n_blocks, n_wblocks) -> the same for one bounded block.
         # Set inter-op and intra-op thread counts strictly on the worker
@@ -1909,7 +2021,9 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
             if '_context' in row:
                 pdf['_context'] = str(row['_context'])
 
-            res_row = _train_gnn_community_caan_single(pdf, comm_edges_pdf)
+            _none = (np.zeros(0, np.int64), np.zeros(0, np.int64))
+            res_row = _train_gnn_community_caan_single(
+                pdf, comm_edges_pdf, None if halo_home is None else halo_home.get(comm_id, _none))
             results.append(res_row.assign(**io))
             io = dict.fromkeys(io, 0.0)
 
@@ -1923,6 +2037,9 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
         return pd.concat(results, ignore_index=True)
 
     def _train_gnn_bin_caan(key, manifest_pdf):
+        return _train_direct(manifest_pdf)
+
+    def _train_direct(manifest_pdf, halo_home=None):
         # Default (materialized partition table): every bin reads its own units
         # straight from p2_nodes/p2_edges with a community_id predicate. No data
         # moves between workers.
@@ -1931,7 +2048,17 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
             lambda ids: _load_communities_data_batch(p2_nodes_url, p2_edges_url, ids,
                                                      layout=p2_layout),
             lambda c, b, n, w: _load_communities_data_batch(
-                p2_nodes_url, p2_edges_url, [c], block=b, n_blocks=n, layout=p2_layout, n_wblocks=w))
+                p2_nodes_url, p2_edges_url, [c], block=b, n_blocks=n, layout=p2_layout, n_wblocks=w),
+            halo_home)
+
+    def _train_gnn_bin_caan_ctx(key, ctx_pdf, manifest_pdf):
+        # Direct path with a stored macro-graph: the bin's units' halo rows with their home
+        # communities arrive by cogroup, instead of a broadcast map of every node (111M on papers100M)
+        import numpy as np
+        ctx_pdf = ctx_pdf.sort_values('id', kind='mergesort')
+        homes = {int(c): (g['id'].to_numpy(np.int64), g['home'].to_numpy(np.int64))
+                 for c, g in ctx_pdf.groupby('community_id', sort=False)}
+        return _train_direct(manifest_pdf, homes)
 
     def _train_gnn_bin_caan_joined(key, nodes_pdf, manifest_pdf):
         # Global-join path (normalized partition table): the bin's node rows,
@@ -1963,6 +2090,8 @@ def make_caan_udf(super_nodes_dict_bc, minor_node_to_idx_bc, minor_feats_arr_bc,
     _train_gnn_bin_caan.community_fn = _train_gnn_community_caan_single
     # cogroup UDF for node_loading='global_join'
     _train_gnn_bin_caan.joined_fn = _train_gnn_bin_caan_joined
+    # cogroup UDF for the direct path with halo homes (run_phase3b's lean path)
+    _train_gnn_bin_caan.ctx_fn = _train_gnn_bin_caan_ctx
     return _train_gnn_bin_caan
 
 
@@ -2078,7 +2207,10 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
     # utils.store_io.parse_emu(): None reads the store as it is (local disk or S3, by URL); (0, 0) counts GETs and
     # bytes; (latency_ms, MB/s) emulates S3 on a local store
     s3_emu = kwargs.get('s3_emu')
-    
+    # macro-graph cap: above this many super-nodes a unit keeps the ones its cut edges reach most,
+    # the global model the ones with the most edges to minor nodes (0: every super-node, as before)
+    macro_cap = int(kwargs.get('macro_cap') or 0)
+
     for dataset in datasets:
         cfg = dataset_cfg.get(dataset)
         if cfg is None:
@@ -2139,8 +2271,13 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
             # The units map a cut edge's far end to its super-node by its community (and the old build maps the raw
             # edges with it): Phase 1's node -> community map, broadcast.
             from pipeline.utils import macro_graph as _macro
-            node_to_comm_pd = (_macro.read_small(p_alg['communities'])[['id', 'community_id']] if context == "macro"
-                               else pd.DataFrame({'id': [], 'community_id': []}))
+            macro_stored = context == "macro" and _macro.stored(spark, p_alg)
+            # lean: with a stored macro-graph and direct loading, each bin gets its units' halo
+            # homes by cogroup and each worker reads the macro edges itself: no map of every node and no adjacency
+            # broadcast to the workers (111M nodes / 77M macro edges on papers100M)
+            lean = macro_stored and loading == 'direct' and 'is_member' in p2_table.columns
+            node_to_comm_pd = (_macro.read_small(p_alg['communities'])[['id', 'community_id']]
+                               if context == "macro" and not lean else pd.DataFrame({'id': [], 'community_id': []}))
             node_to_comm = {int(k): int(v) for k, v in zip(node_to_comm_pd['id'], node_to_comm_pd['community_id'])}
 
             node_to_comm_bc = sc.broadcast(node_to_comm)
@@ -2150,8 +2287,6 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
 
             # the macro-graph is part of Phase 2's materialized view (utils.macro_graph); read it
             # when Phase 2 stored it with this p2_nodes, instead of rebuilding it from the raw edge table every run
-            from pipeline.utils import macro_graph as _macro
-            macro_stored = context == "macro" and _macro.stored(spark, p_alg)
             if macro_stored:
                 super_nodes_dict, minor_nodes_dict, caan_edges = _macro.load_macro(spark, p_alg)
             elif context == "macro":
@@ -2180,7 +2315,7 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
                 
             from collections import defaultdict
             caan_adj = defaultdict(list)
-            for u, v in caan_edges:
+            for u, v in ([] if lean else caan_edges):
                 caan_adj[int(u)].append(int(v))
                 
             super_nodes_dict_bc = sc.broadcast(super_nodes_dict)
@@ -2402,6 +2537,7 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
                     caan_components=caan_components,
                     model_type=model_type,
                     task_type=task_type,
+                    macro_cap=macro_cap,
                     device=kwargs.get('device', 'cpu')
                 )
                 
@@ -2531,9 +2667,11 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
                     p2_nodes_url=p_alg['p2_nodes'],
                     p2_edges_url=p_alg['p2_edges'],
                     p2_layout=p2_layout,
-                    device=kwargs.get('device', 'cpu')
+                    device=kwargs.get('device', 'cpu'),
+                    macro_edges_url=p_alg['p2_macro_edges'] if lean else None,
+                    macro_cap=macro_cap
                 )
-                
+
                 sc.setJobDescription(f'phase3b_{dataset}_{alg}_{model_type}')
                 if loading == 'global_join':
                     # Global join, then shuffle each joined row to its bin. Unlike
@@ -2546,6 +2684,16 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
                                      .cogroup(manifest_df.repartition(num_bins, 'bin_id')
                                                          .groupBy('bin_id'))
                                      .applyInPandas(caan_udf.joined_fn, schema=result_schema))
+                elif lean:
+                    # each unit's halo rows with their home community (the far ends of its cut edges), to its bin
+                    _bin_of_comm = F.broadcast(spark.createDataFrame(   # one row per community
+                        work[['community_id', 'bin_id']].drop_duplicates().astype('int64')))
+                    ctx_df = (p2_table.filter(~F.col('is_member')).select('community_id', 'id')
+                              .join(comms_df.select('id', F.col('community_id').alias('home')), 'id')
+                              .join(_bin_of_comm, 'community_id'))
+                    major_results = (ctx_df.repartition(num_bins, 'bin_id').groupBy('bin_id')
+                                     .cogroup(manifest_df.repartition(num_bins, 'bin_id').groupBy('bin_id'))
+                                     .applyInPandas(caan_udf.ctx_fn, schema=result_schema))
                 else:
                     major_results = (manifest_df
                                      .repartition(num_bins, 'bin_id')
@@ -2581,6 +2729,7 @@ def run_phase3b(spark, sc, datasets, algorithms, use_global_mapping,
                 results[key].attrs['wall_time_s'] = elapsed
                 results[key].attrs['s3_emu'] = s3_emu
                 results[key].attrs['n_bins'] = num_bins
+                results[key].attrs.update(macro_cap=macro_cap, macro_lean=lean)
                 results[key].attrs.update(minor_acc, minor_score=minor_score,
                                           weighted_comm_val_acc=minor_acc[f'val_acc_minor_{minor_score}'])
                 for _c in READ_COLS:

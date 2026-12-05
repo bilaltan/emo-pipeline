@@ -36,6 +36,9 @@ TABLES_NK = ([f"{NA}/join/p2_map", f"{NA}/join/p2_edges"]
              + [f"{NS}/{t}" for t in ("nodes", "edges", "masks", "communities/nk_leiden_c10000", "communities/nk_leiden")]
              + [f"{NL}/{t}" for t in ("nodes", "edges", "masks", "link_split", "communities/nk_leiden_c10000")])
 
+# ogbn-papers100M Phase 2 on EMR: Phase 0 tables + the ParallelLeiden T_pi, root s3://.../LakeGRL/p100m
+TABLES_P100M = [f"store/ogbn-papers100M/{t}" for t in ("nodes", "edges", "masks", "communities/nk_leiden_c10000")]
+
 
 def listing(root):
     """{path under root: size} of every object (S3) or file (local) below root, Hadoop .crc sidecars left out."""
@@ -90,10 +93,11 @@ def main():
     ap.add_argument("--local", help="local root to compare the upload against")
     ap.add_argument("--spark", metavar="MASTER", help="count rows with Spark's Delta reader (yarn, local[N])")
     ap.add_argument("--expect", help="with --spark: the local reference counts (JSON lines)")
-    ap.add_argument("--set", default="v2", choices=["v2", "nk"], help="nk: the end-to-end run's inputs (TABLES_NK)")
+    ap.add_argument("--set", default="v2", choices=["v2", "nk", "p100m"],
+                    help="nk: the end-to-end run's inputs (TABLES_NK); p100m: ogbn-papers100M's (TABLES_P100M)")
     args = ap.parse_args()
-    if args.set == "nk":
-        TABLES[:] = TABLES_NK
+    if args.set != "v2":
+        TABLES[:] = TABLES_NK if args.set == "nk" else TABLES_P100M
     bad = compare(args.root, os.path.expanduser(args.local)) if args.local else 0
     if args.spark:
         bad += counts(args.root, args.spark, args.expect)

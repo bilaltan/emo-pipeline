@@ -148,3 +148,8 @@ Removed for the paper version of 2026-12-04 (no number of the paper uses them an
 4_aws_emr/expA_and_W_sweep/ and 4_aws_emr/node_scaling/ (earlier partition; superseded by e2e/), except expB_train.jsonl,
   nodes_train.jsonl and their logs, kept for the one sentence that compares four workers on one node and on four nodes
 convergence/peak.jsonl (GPU peaks of the convergence runs: not in the paper)
+Code of the ogbn-papers100M runs (macro-graph cap, lean Stage 3b, no broadcast hints): the smoke step's expected counts, the upload check, and the checks that the new code writes the same tables on ogbn-products
+4_aws_emr/papers100M/counts_local_p100m.jsonl  <-  results/aws/p100m/counts_local_p100m.jsonl  (all 4 lines)
+4_aws_emr/papers100M/upload_check.jsonl  <-  results/aws/p100m/upload_check.jsonl  (all 4 lines)
+4_aws_emr/papers100M/p2_check.jsonl  <-  results/aws/p100m/p2_check.jsonl  (all 1 lines)
+4_aws_emr/papers100M/macro_check.jsonl  <-  results/aws/p100m/macro_check.jsonl  (all 1 lines)
