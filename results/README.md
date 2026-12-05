@@ -7,9 +7,7 @@ and all of Section 4 (setup, Tables 2-8, Figure 2 and the text), one folder per 
 Phase 1 is NetworKit's ParallelLeiden. It is multi-threaded and not reproducible run to run, so every run on a
 graph reuses one T_pi: the one of the 3-dataset check in `3_halo_and_preproc/phase1_parallel_leiden/`. The
 link-prediction graphs and each C_max of the sweep have their own T_pi, computed once; ogbn-papers100M's T_pi is
-`papers100M_phase1.jsonl`'s ParallelLeiden run. One sentence of Section 4.7 (four workers on one node vs on four
-nodes) rests on two records of the first, single-threaded leidenalg partition, kept in
-`4_aws_emr/expA_and_W_sweep/` and `4_aws_emr/node_scaling/`; `verify_numbers.py` marks that check "EARLIER partition".
+`papers100M_phase1.jsonl`'s ParallelLeiden run.
 Every number is the mean ± sample standard deviation (n - 1) over seeds 0-2 or over 3 cold runs, and every record
 states its Spark executors x cores (`spark_executors`, `spark_executor_cores`) or its reader count (`procs`).
 
@@ -87,7 +85,6 @@ units are read cold by W Spark readers (3 runs).
 | `papers100M/counts_local_p100m.jsonl`, `upload_check.jsonl` | The 4 uploaded ogbn-papers100M inputs: the row counts Spark on EMR must find (the `smoke-p100m` logs), and the same files and sizes on S3 as locally |
 | `papers100M/s3b_check.jsonl` | ogbn-products Stage 3b with and without the macro-graph cap and the lean path (`experiments/aws/check_s3b_same.py`): identical units and accuracy (its 633 super-nodes are below the cap) |
 | `papers100M/p2_check.jsonl`, `macro_check.jsonl` | The code of the papers100M runs (no broadcast hints in the halo cap and the macro-graph) writes the same Phase 2 tables and macro-graph on ogbn-products as the code of the other runs (`check_p2_same.py`, `check_macro_nobcast.py`) |
-| `expA_and_W_sweep/expB_train.jsonl`, `node_scaling/nodes_train.jsonl` | EARLIER partition (leidenalg): four workers on 4 nodes vs on one node, for the one sentence that compares them |
 | `*/logs/`, `*/SUMMARY.md` | Step logs, and the tables as first summarized |
 
 ## layout_checks: Table 3 rows 3b-5b

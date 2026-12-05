@@ -625,10 +625,6 @@ check("1 -> 8 nodes: end-to-end speedup", "3.90x", x(tot[4], tot[32], 1, 1, 2))
 check("1 -> 8 nodes: read speedup", "7.39x", x(e2e[4][1], e2e[32][1], 1, 1, 2))
 check("1 -> 8 nodes: training speedup", "4.93x", x(e2e[4][2], e2e[32][2], 1, 1, 2))
 check("1 -> 8 nodes: training, % of linear", "62%", f"{e2e[4][2] / e2e[32][2] / 8 * 100:.0f}%")
-old4 = [ph(r, "phase3b") for r in load(W, "expA_and_W_sweep", "expB_train.jsonl") if row_of(r) == 5 and r["spark_executors"] == 4]
-old1 = [ph(r, "phase3b") for r in load(W, "node_scaling", "nodes_train.jsonl") if row_of(r) == 5 and r["spark_executors"] == 4]
-check("one node vs the same 4 workers on 4 nodes: training slower by (EARLIER partition, leidenalg; one run on 4 nodes)",
-      "6%", f"{(st.mean(old1) / st.mean(old4) - 1) * 100:.0f}%")
 
 section("4.7 text: ogbn-papers100M")
 pn = {n: (ph(pm_[n][0][0], "phase2"), st.mean(r["wall_s"] for r in pm_[n][1]), st.mean(ph(r, "phase3b") for r in pm_[n][2])) for n in pm_}
